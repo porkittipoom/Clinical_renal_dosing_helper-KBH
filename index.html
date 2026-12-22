@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณและปรับขนาดยาในผู้ป่วยไตบกพร่อง (Clinical Renal Dosing Helper)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-gradient-to-r from-teal-800 via-teal-700 to-cyan-800 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white/10 p-2 rounded-xl backdrop-blur-md border border-white/20">
+                    <i data-lucide="pill" class="w-7 h-7 text-teal-200"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold tracking-tight leading-tight">
+                        ระบบคำนวณและปรับขนาดยาในผู้ป่วยไตบกพร่อง (Clinical Renal Dosing Helper)
+                    </h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-teal-900/60 border border-teal-500/30 px-3 py-1.5 rounded-full text-teal-100 shadow-inner">
+                <i data-lucide="activity" class="w-4 h-4 text-teal-300"></i>
+                <span>Cockcroft-Gault & Clinical Renal Helper</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Step 1 & Step 2 (4 cols) -->
+        <section class="lg:col-span-4 space-y-5">
+
+            <!-- Card 1: CrCl Calculator -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-teal-50/80 px-4 py-3 border-b border-teal-100 flex items-center justify-between">
+                    <h2 class="font-bold text-teal-900 flex items-center gap-2 text-sm sm:text-base">
+                        <i data-lucide="calculator" class="w-5 h-5 text-teal-600"></i>
+                        1. คำนวณ CrCl (Cockcroft-Gault)
+                    </h2>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-teal-200/60 text-teal-800 rounded-full">Step 1</span>
+                </div>
+                <div class="p-4 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">เพศ (Gender)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="gender-male" onclick="setGender('male')" class="py-2 text-xs font-medium rounded-lg border flex items-center justify-center gap-1.5 transition-all bg-teal-600 text-white border-teal-600 shadow-sm">
+                                <i data-lucide="user" class="w-3.5 h-3.5"></i> ชาย (Male)
+                            </button>
+                            <button type="button" id="gender-female" onclick="setGender('female')" class="py-2 text-xs font-medium rounded-lg border flex items-center justify-center gap-1.5 transition-all bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+                                <i data-lucide="user-check" class="w-3.5 h-3.5"></i> หญิง (Female)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label for="age" class="block text-xs font-semibold text-slate-600 mb-1">อายุ (ปี)</label>
+                            <input type="number" id="age" value="60" min="18" max="120" oninput="calculateCrCl()" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label for="weight" class="block text-xs font-semibold text-slate-600 mb-1">น้ำหนัก (kg)</label>
+                            <input type="number" id="weight" value="60" min="1" max="200" oninput="calculateCrCl()" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label for="scr" class="block text-xs font-semibold text-slate-600 mb-1">Scr (mg/dL)</label>
+                            <input type="number" id="scr" value="1.5" step="0.1" min="0.1" max="30" oninput="calculateCrCl()" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                        </div>
+                    </div>
+
+                    <!-- CrCl Result Box -->
+                    <div class="bg-gradient-to-br from-slate-50 to-teal-50/30 rounded-xl p-3.5 border border-teal-100 text-center relative">
+                        <div class="text-xs text-slate-500 font-medium">ค่าการทำงานของไต (Estimated CrCl)</div>
+                        <div class="text-2xl font-extrabold text-teal-700 my-1" id="crcl-value">44.4 <span class="text-xs font-normal text-slate-500">ml/min</span></div>
+                        <button onclick="applyCalculatedCrCl()" class="w-full mt-2 py-2 px-3 bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            ส่งค่า CrCl นี้เข้าสู่ตัวเลือกระบบ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Renal Status Selector -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-teal-50/80 px-4 py-3 border-b border-teal-100 flex items-center justify-between">
+                    <h2 class="font-bold text-teal-900 flex items-center gap-2 text-sm sm:text-base">
+                        <i data-lucide="sliders" class="w-5 h-5 text-teal-600"></i>
+                        2. เลือกสภาวะไต / การฟอกเลือด
+                    </h2>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-teal-200/60 text-teal-800 rounded-full">Step 2</span>
+                </div>
+                <div class="p-4 space-y-4">
+                    <!-- Tab Switcher -->
+                    <div class="flex rounded-lg bg-slate-100 p-1 border border-slate-200">
+                        <button id="tab-crcl" onclick="switchRenalTab('crcl')" class="flex-1 py-1.5 text-xs font-bold rounded-md transition-all text-teal-800 bg-white shadow-xs flex items-center justify-center gap-1">
+                            <i data-lucide="gauge" class="w-3.5 h-3.5"></i> ตามช่วง CrCl
+                        </button>
+                        <button id="tab-rrt" onclick="switchRenalTab('rrt')" class="flex-1 py-1.5 text-xs font-bold rounded-md transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> ฟอกเลือด (RRT)
+                        </button>
+                    </div>
+
+                    <!-- Panel 1: CrCl Radio Group -->
+                    <div id="panel-crcl" class="space-y-1.5">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">ช่วงค่า CrCl (ml/min):</label>
+                        <label class="flex items-center p-2 rounded-lg border border-slate-200 hover:bg-teal-50/50 cursor-pointer transition-colors text-xs font-medium">
+                            <input type="radio" name="crcl-range" value=">=60" onchange="onRenalSelectionChange()" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
+                            <span class="ml-2.5 text-slate-700">CrCl ≥ 60 ml/min (ปกติ / ปรับเล็กน้อย)</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded-lg border border-slate-200 hover:bg-teal-50/50 cursor-pointer transition-colors text-xs font-medium">
+                            <input type="radio" name="crcl-range" value="50-59" onchange="onRenalSelectionChange()" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
+                            <span class="ml-2.5 text-slate-700">CrCl 50 - 59 ml/min</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded-lg border border-slate-200 hover:bg-teal-50/50 cursor-pointer transition-colors text-xs font-medium bg-teal-50/30 border-teal-200">
+                            <input type="radio" name="crcl-range" value="30-49" checked onchange="onRenalSelectionChange()" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
+                            <span class="ml-2.5 text-slate-700">CrCl 30 - 49 ml/min (ปานกลาง)</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded-lg border border-slate-200 hover:bg-teal-50/50 cursor-pointer transition-colors text-xs font-medium">
+                            <input type="radio" name="crcl-range" value="10-29" onchange="onRenalSelectionChange()" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
+                            <span class="ml-2.5 text-slate-700">CrCl 10 - 29 ml/min (รุนแรง)</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded-lg border border-slate-200 hover:bg-teal-50/50 cursor-pointer transition-colors text-xs font-medium">
+                            <input type="radio" name="crcl-range" value="<10" onchange="onRenalSelectionChange()" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
+                            <span class="ml-2.5 text-slate-700">CrCl &lt; 10 ml/min (ไตวายระยะสุดท้าย)</span>
+                        </label>
+                    </div>
+
+                    <!-- Panel 2: RRT Types Dropdown -->
+                    <div id="panel-rrt" class="space-y-2 hidden">
+                        <label class="block text-xs font-medium text-slate-500 mb-1">รูปแบบ Renal Replacement Therapy (RRT):</label>
+                        <select id="rrt-type" onchange="onRenalSelectionChange()" class="w-full p-2.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none bg-white font-semibold text-slate-700 shadow-xs">
+                            <option value="IHD">Intermittent Hemodialysis (IHD)</option>
+                            <option value="CAPD">Continuous Ambulatory Peritoneal Dialysis (CAPD)</option>
+                            <option value="CVVH">Continuous Venovenous Hemofiltration (CVVH)</option>
+                            <option value="CVVHD">Continuous Venovenous Hemodialysis (CVVHD / CRRT)</option>
+                            <option value="CVVHDF">Continuous Venovenous Hemodiafiltration (CVVHDF)</option>
+                            <option value="SLED">Sustained Low-Efficiency Dialysis (SLED)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Step 3 & Dosing Results (8 cols) -->
+        <section class="lg:col-span-8 space-y-5">
+
+            <!-- Card 3: Drug Selection Section -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+                    <h2 class="font-bold text-teal-900 flex items-center gap-2 text-sm sm:text-base">
+                        <i data-lucide="search" class="w-5 h-5 text-teal-600"></i>
+                        3. เลือกรายการยา
+                    </h2>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-teal-200/60 text-teal-800 rounded-full self-start sm:self-auto">Step 3</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Compact Drug Select Dropdown -->
+                    <div>
+                        <label for="drug-select" class="block text-xs font-semibold text-slate-700 mb-1">เลือกรายการยา (เรียงตามชื่อ):</label>
+                        <select id="drug-select" onchange="onDrugChange()" class="w-full p-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none bg-white font-medium text-slate-800 shadow-xs">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- Dynamic Sub-Option Dropdown -->
+                    <div id="sub-option-container">
+                        <label for="sub-option" class="block text-xs font-semibold text-slate-700 mb-1" id="sub-option-label">ข้อบ่งชี้ / ความรุนแรง / ค่า MIC:</label>
+                        <select id="sub-option" onchange="renderDoseResult()" class="w-full p-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none bg-white font-medium text-slate-800 shadow-xs">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Dosing Recommendation Display -->
+            <div class="bg-white rounded-2xl shadow-md border border-teal-200/80 overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-700 to-teal-800 text-white px-5 py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="file-text" class="w-5 h-5 text-teal-200"></i>
+                        <h3 class="font-bold text-base">คำแนะนำขนาดยา (Dose Recommendation)</h3>
+                    </div>
+                    <div id="selected-regimen-badge" class="text-xs bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full font-semibold text-teal-50">
+                        CrCl 30-49 ml/min
+                    </div>
+                </div>
+
+                <div class="p-5 space-y-5">
+                    <!-- Drug Header Banner -->
+                    <div class="bg-gradient-to-r from-teal-50/80 to-slate-50 rounded-xl p-4 border border-teal-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                        <div>
+                            <span class="text-[11px] font-bold text-teal-700 uppercase tracking-wider">ชื่อยาที่เลือก</span>
+                            <h4 id="res-drug-name" class="text-xl font-bold text-slate-900">-</h4>
+                            <p id="res-drug-detail" class="text-xs text-slate-600 mt-0.5">-</p>
+                        </div>
+                        <div id="res-route-tag" class="px-3 py-1 bg-teal-100 text-teal-800 rounded-lg text-xs font-bold border border-teal-200/80 shadow-xs">
+                            -
+                        </div>
+                    </div>
+
+                    <!-- Highlighted Recommended Dose Box -->
+                    <div class="bg-emerald-50/90 border-2 border-emerald-400/80 rounded-2xl p-4 sm:p-5 shadow-xs relative">
+                        <div class="flex items-start gap-3.5">
+                            <div class="p-2.5 bg-emerald-600 text-white rounded-xl shadow-sm shrink-0">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">ขนาดยาและความถี่ที่แนะนำ (Recommended Dosage)</div>
+                                <div id="res-recommended-dose" class="text-base sm:text-lg font-extrabold text-emerald-950 my-1.5 leading-relaxed whitespace-pre-line">
+                                    -
+                                </div>
+                                <div id="res-hd-timing" class="text-xs font-medium text-emerald-800 flex items-center gap-1 mt-1.5">
+                                    <!-- Dynamic HD timing notes -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Notes & Warnings -->
+                    <div class="space-y-2.5">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
+                            คำแนะนำทางคลินิกและข้อควรระวังเฉพาะยา (Clinical Notes & Warnings)
+                        </h4>
+
+                        <div id="res-notes-list" class="space-y-2">
+                            <!-- Dynamic list items -->
+                        </div>
+                    </div>
+
+                    <!-- Toggle Comparison Table -->
+                    <div class="border-t border-slate-200 pt-4 mt-2">
+                        <button onclick="toggleTableSummary()" class="text-xs font-bold text-teal-700 hover:text-teal-900 flex items-center gap-1.5 focus:outline-none transition-colors">
+                            <i data-lucide="table" class="w-4 h-4"></i>
+                            <span id="table-toggle-text">แสดงตารางเปรียบเทียบขนาดยาทุกสภาวะไตของยานี้</span>
+                            <i data-lucide="chevron-down" id="table-toggle-icon" class="w-4 h-4 transition-transform duration-200"></i>
+                        </button>
+
+                        <div id="drug-table-summary" class="hidden mt-3 overflow-x-auto rounded-xl border border-slate-200 text-xs shadow-inner">
+                            <table class="w-full text-left border-collapse bg-white">
+                                <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-2.5 border-r border-slate-200 w-1/3">สภาวะไต / Renal Function</th>
+                                        <th class="p-2.5">ขนาดยาที่แนะนำ (Dose & Interval)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="drug-table-body" class="divide-y divide-slate-100 text-slate-800">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 text-xs py-4 px-4 mt-8 border-t border-slate-700">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <div>
+                <p class="font-semibold text-slate-300">ระบบคำนวณและปรับขนาดยาในผู้ป่วยไตบกพร่อง/ฟอกเลือด</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">อัปเดตข้อมูล Sulbactam CRAB Protocol (งานบริบาลเภสัชกรรมผู้ป่วยใน รพ.นพรัตนราชธานี, 22-01-2026 | Verify Data: 05-02-2026)</p>
+            </div>
+            <div class="text-[11px] text-slate-400">
+                Clinical Decision Support Tool
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Engine -->
+    <script>
+        let currentGender = 'male';
+        let currentRenalMode = 'crcl'; 
+        let selectedCrClRange = '30-49';
+        let selectedRRTType = 'IHD';
+        let selectedDrugKey = 'acetazolamide';
+
+        // Comprehensive Drug Database with Nopparatrajathanee Hospital CRAB Sulbactam Protocol (22-01-2026 / Verified 05-02-2026)
+        const DRUG_DATABASE = {
+            acetazolamide: {
+                name: "Acetazolamide",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (250 mg q 6-12h)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "250 mg q 6-12h (100%)" },
+                    "50-59": { "std": "250 mg q 6-12h (100%)" },
+                    "30-49": { "std": "250 mg q 12h (ปรับลดความถี่)" },
+                    "10-29": { "std": "250 mg q 12h (ปรับลดความถี่)" },
+                    "<10": { "std": "Avoid (หลีกเลี่ยงการใช้)" }
+                },
+                dosingRRT: {
+                    "IHD": { "std": "Avoid" }, "CAPD": { "std": "Avoid" }, "CVVH": { "std": "250 mg q 12h" }, "CVVHD": { "std": "250 mg q 12h" }, "CVVHDF": { "std": "250 mg q 12h" }, "SLED": { "std": "Avoid" }
+                },
+                notes: ["หลีกเลี่ยงการใช้ในผู้ป่วย CrCl < 10 ml/min"]
+            },
+            acarbose: {
+                name: "Acarbose",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (50-200 mg tid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "50-200 mg tid (50-100%)" },
+                    "50-59": { "std": "50-200 mg tid (50-100%)" },
+                    "30-49": { "std": "Avoid (หลีกเลี่ยง)" },
+                    "10-29": { "std": "Avoid (หลีกเลี่ยง)" },
+                    "<10": { "std": "Avoid (หลีกเลี่ยง)" }
+                },
+                dosingRRT: { "IHD": { "std": "Avoid" }, "CAPD": { "std": "Avoid" }, "CVVH": { "std": "Avoid" }, "CVVHD": { "std": "Avoid" }, "CVVHDF": { "std": "Avoid" }, "SLED": { "std": "Avoid" } },
+                notes: ["หลีกเลี่ยงการใช้เมื่อ CrCl < 50 ml/min"]
+            },
+            acyclovir: {
+                name: "Acyclovir",
+                subOptionsLabel: "ข้อบ่งชี้ / รูปแบบการให้",
+                subOptions: [{ id: "std", name: "Standard Dosing (5-10 mg/kg q 8h)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "100% q 8h (ขนาดปกติ)" },
+                    "50-59": { "std": "100% q 8h" },
+                    "30-49": { "std": "100% q 12-24h (ปรับความถี่)" },
+                    "10-29": { "std": "100% q 24h (ปรับความถี่)" },
+                    "<10": { "std": "50% q 24h (ลดขนาดยา 50%)" }
+                },
+                dosingRRT: { "IHD": { "std": "50% after HD (ลด 50% ให้หลังฟอกเลือด)" }, "CAPD": { "std": "50% q 24h" }, "CVVH": { "std": "100% q 12h" }, "CVVHD": { "std": "100% q 12h" }, "CVVHDF": { "std": "100% q 12h" }, "SLED": { "std": "50% q 24h" } },
+                notes: ["ควรให้ยาหลังการฟอกเลือด (Post-HD dose) ในผู้ป่วย IHD"]
+            },
+            aldactone: {
+                name: "Aldactone (Spironolactone)",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (25 mg tid-qid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "25 mg tid-qid (100% q 6-12h)" },
+                    "50-59": { "std": "100% q 6-12h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 12-24h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 12-24h" },
+                    "<10": { "std": "Avoid (เลี่ยงการใช้)" }
+                },
+                dosingRRT: { "IHD": { "std": "Avoid" }, "CAPD": { "std": "Avoid" }, "CVVH": { "std": "q 12-24h" }, "CVVHD": { "std": "q 12-24h" }, "CVVHDF": { "std": "q 12-24h" }, "SLED": { "std": "Avoid" } },
+                notes: ["ระวังภาวะ Hyperkalemia ในผู้ป่วยไตบกพร่อง"]
+            },
+            allopurinol: {
+                name: "Allopurinol",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (300 mg OD)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "300 mg OD (100%)" },
+                    "50-59": { "std": "ปรับลดเหลือ 75% ของขนาดปกติ" },
+                    "30-49": { "std": "ปรับลดเหลือ 50% ของขนาดปกติ" },
+                    "10-29": { "std": "ปรับลดเหลือ 50% ของขนาดปกติ" },
+                    "<10": { "std": "ปรับลดเหลือ 25% ของขนาดปกติ" }
+                },
+                dosingRRT: { "IHD": { "std": "IHD specific dose after HD" }, "CAPD": { "std": "25% of normal" }, "CVVH": { "std": "50% of normal" }, "CVVHD": { "std": "50% of normal" }, "CVVHDF": { "std": "50% of normal" }, "SLED": { "std": "50% of normal" } },
+                notes: ["ปรับลดขนาดยาตามค่า CrCl เพื่อป้องกันพิษจากยา"]
+            },
+            amikacin: {
+                name: "Amikacin",
+                subOptionsLabel: "ข้อบ่งชี้ / ความรุนแรง",
+                subOptions: [{ id: "gn_std", name: "Gram-negative Infection (15-20 mg/kg q 24h)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "gn_std": "15-20 mg/kg every 24 hr (100%)" },
+                    "50-59": { "gn_std": "15-20 mg/kg every 24 hr (100%)" },
+                    "30-49": { "gn_std": "15-20 mg/kg every 24 hr (100%)" },
+                    "10-29": { "gn_std": "100% q 48-72h (ขยายความถี่)" },
+                    "<10": { "gn_std": "100% q 48-72h (ขยายความถี่)" }
+                },
+                dosingRRT: { "IHD": { "gn_std": "Full dose after HD" }, "CAPD": { "gn_std": "15 mg/kg every 72 hr" }, "CVVH": { "gn_std": "15 mg/kg every 48 hr" }, "CVVHD": { "gn_std": "15 mg/kg every 48 hr" }, "CVVHDF": { "gn_std": "15 mg/kg every 48 hr" }, "SLED": { "gn_std": "15 mg/kg every 48 hr" } },
+                notes: ["ติดตามระดับยาในเลือด (TDM) เพื่อประสิทธิภาพและความปลอดภัย"]
+            },
+            amiloride: {
+                name: "Amiloride",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (5 mg q 24h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "5 mg q 24h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "Avoid (เลี่ยงการใช้)" }
+                },
+                dosingRRT: { "IHD": { "std": "Avoid" }, "CAPD": { "std": "Avoid" }, "CVVH": { "std": "50%" }, "CVVHD": { "std": "50%" }, "CVVHDF": { "std": "50%" }, "SLED": { "std": "Avoid" } },
+                notes: ["ระวังภาวะโพแทสเซียมในเลือดสูง (Hyperkalemia)"]
+            },
+            amiodarone: {
+                name: "Amiodarone",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "ไม่ต้องปรับขนาดยา (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "100%" },
+                    "10-29": { "std": "100%" },
+                    "<10": { "std": "100%" }
+                },
+                dosingRRT: { "IHD": { "std": "100%" }, "CAPD": { "std": "100%" }, "CVVH": { "std": "100%" }, "CVVHD": { "std": "100%" }, "CVVHDF": { "std": "100%" }, "SLED": { "std": "100%" } },
+                notes: ["ไม่ต้องปรับขนาดยาตามการทำงานของไต"]
+            },
+            amoxicillin: {
+                name: "Amoxicillin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (250-500 mg q 8h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "250-500 mg q 8h (100%)" },
+                    "50-59": { "std": "100% q 8h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 8-12h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 12-24h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 24h" }
+                },
+                dosingRRT: { "IHD": { "std": "q 24h after HD" }, "CAPD": { "std": "q 24h" }, "CVVH": { "std": "q 8-12h" }, "CVVHD": { "std": "q 8-12h" }, "CVVHDF": { "std": "q 8-12h" }, "SLED": { "std": "q 12h" } },
+                notes: ["ปรับความถี่ในการบริหารยาตามค่า CrCl"]
+            },
+            ampicillin_sulbactam: {
+                name: "Ampicillin/sulbactam (ampi 2 g และ sul 1 g / vial 3 g)",
+                subOptionsLabel: "ข้อบ่งชี้ / ค่า MIC ของ Sulbactam ต่อเชื้อ CRAB",
+                subOptions: [
+                    { id: "std", name: "Severe infection (Non-CRAB / Aerobic GNB)" },
+                    { id: "crab_lt16", name: "CRAB: MIC sulbactam < 16 mg/L (เป้าหมาย 6 g/day)" },
+                    { id: "crab_16_32", name: "CRAB: MIC sulbactam 16-32 mg/L (เป้าหมาย 8-9 g/day)" },
+                    { id: "crab_gt32", name: "CRAB: MIC sulbactam > 32 mg/L (เป้าหมาย 12 g/day)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": {
+                        "std": "3 g every 6 hr (100%)",
+                        "crab_lt16": "• Loading: 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n• หรือสูตรร่วม (สำหรับ CrCl ≥ 30): Loading 3-4.5 g cefo/sul + 3-4.5 g ampi/sul drip 30 min | Maint: 3 g cefo/sul + 3 g ampi/sul drip 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr (หรือ 4.5 g cefo/sul + 4.5 g ampi/sul drip 4 hr q 8 hr)\n[ผลรวม Sulbactam = 8-9 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 12 กรัม/วัน]"
+                    },
+                    "50-59": {
+                        "std": "3 g every 6 hr",
+                        "crab_lt16": "• Loading: 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n• หรือสูตรร่วม (สำหรับ CrCl ≥ 30): Loading 3-4.5 g cefo/sul + 3-4.5 g ampi/sul drip 30 min | Maint: 3 g cefo/sul + 3 g ampi/sul drip 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr (หรือ 4.5 g cefo/sul + 4.5 g ampi/sul drip 4 hr q 8 hr)\n[ผลรวม Sulbactam = 8-9 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 12 กรัม/วัน]"
+                    },
+                    "30-49": {
+                        "std": "3 g every 8-12 hr",
+                        "crab_lt16": "• Loading: 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n• หรือสูตรร่วม (สำหรับ CrCl ≥ 30): Loading 3-4.5 g cefo/sul + 3-4.5 g ampi/sul drip 30 min | Maint: 3 g cefo/sul + 3 g ampi/sul drip 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr (หรือ 4.5 g cefo/sul + 4.5 g ampi/sul drip 4 hr q 8 hr)\n[ผลรวม Sulbactam = 8-9 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 12 กรัม/วัน]"
+                    },
+                    "10-29": {
+                        "std": "3 g every 8-12 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CrCl 15-29 ml/min]:\n• Loading: 3-4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CrCl 15-29 ml/min - สูตรร่วม]:\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CrCl 15-29 ml/min - สูตรร่วม]:\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "<10": {
+                        "std": "3 g every 24 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CrCl < 15 ml/min]:\n• Loading: 3-4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 3-4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CrCl < 15 ml/min - สูตรร่วม]:\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CrCl < 15 ml/min - สูตรร่วม]:\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]"
+                    }
+                },
+                dosingRRT: {
+                    "IHD": {
+                        "std": "3 g every 24 hr (วัน HD ให้หลัง HD)",
+                        "crab_lt16": "• Loading: 3-4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 8 hr (บริหารยาหลังเสร็จสิ้น HD)\n[ผลรวม Sulbactam = 3-4 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 12 hr (บริหารยาหลังเสร็จสิ้น HD)\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr (บริหารยาหลังเสร็จสิ้น HD)\n[ผลรวม Sulbactam = 6 กรัม/วัน]"
+                    },
+                    "CAPD": {
+                        "std": "3 g every 24 hr",
+                        "crab_lt16": "• Loading: 3-4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 3-4 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]"
+                    },
+                    "CVVH": {
+                        "std": "3 g every 8-12 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 3-4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 4.5 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "CVVHD": {
+                        "std": "3 g every 8 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 3-4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 4.5 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "CVVHDF": {
+                        "std": "3 g every 6-8 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 3-4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 4.5 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "SLED": {
+                        "std": "3 g every 12 hr",
+                        "crab_lt16": "• Loading: 3-4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6-8 hr (อ้างอิง PK ใน extended dialysis)",
+                        "crab_16_32": "• สูตรร่วม: Loading 4.5 g cefo/sul + 4.5 g ampi/sul drip 30 min | Maint: 3 g cefo/sul + 3 g ampi/sul drip 4 hr q 8-12 hr",
+                        "crab_gt32": "• สูตรร่วม: Loading 4.5 g cefo/sul + 4.5 g ampi/sul drip 30 min | Maint: 3-4.5 g cefo/sul + 3 g ampi/sul drip 4 hr q 8 hr"
+                    }
+                },
+                notes: [
+                    "รูปแบบยาคู่ผสม Ampicillin/sulbactam ขนาด 3 g/vial ประกอบด้วย Ampicillin 2 g และ Sulbactam 1 g (ตัวทำละลายเจือจาง: NSS 100 mL เท่านั้น)",
+                    "สำหรับผู้ป่วยภาวะวิกฤต Sepsis หรือ Septic shock ที่มีการทำงานของไตผิดปกติ แนะนำให้ขนาดยาสำหรับการทำงานของไตปกติ (Full dose) เป็นระยะเวลา 24 ชั่วโมงแรก หลังจากนั้นจึงปรับขนาดยาตามค่า CrCl (เป้าหมาย PK/PD: fT > MIC ร้อยละ 75-100)",
+                    "⚠️ ข้อควรระวังเฉพาะ Ampicillin/sulbactam: หากให้ขนาดยาสูง เช่น 4.5 g IV q 6 hr (Ampicillin 12 g/day, Sulbactam 6 g/day) ต้องคำนึงถึงขนาดยาและอาการไม่พึงประสงค์ของ Ampicillin ซึ่งเป็นยาที่จำเป็นต้องปรับขนาดตามค่าการทำงานของไต (ระวังพิษต่อระบบประสาท/ชักในผู้ป่วยไตบกพร่อง)",
+                    "⚠️ กรณีใช้สูตรร่วมกับ Cefoperazone/sulbactam: โครงสร้างของ Cefoperazone ประกอบด้วย N-methylthiotetrazole ซึ่งทำให้เกิด hypoprothrombinemia และ bleeding ได้ แนะนำป้องกันด้วย Vitamin K 10 mg IV สัปดาห์ละ 1 ครั้ง (เริ่มหลังจากได้รับ Cefoperazone 3 วัน)"
+                ]
+            },
+            amphotericin_b: {
+                name: "Amphotericin B",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (0.25-1.5 mg/kg q 24h)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std": "0.25-1.5 mg/kg q 24h (100%)" },
+                    "50-59": { "std": "q 24h (100%)" },
+                    "30-49": { "std": "q 24h (100%)" },
+                    "10-29": { "std": "q 24h (100%)" },
+                    "<10": { "std": "q 24h (100%)" }
+                },
+                dosingRRT: { "IHD": { "std": "q 24h" }, "CAPD": { "std": "q 24h" }, "CVVH": { "std": "q 24h" }, "CVVHD": { "std": "q 24h" }, "CVVHDF": { "std": "q 24h" }, "SLED": { "std": "q 24h" } },
+                notes: ["เฝ้าระวังภาวะ Nephrotoxicity อย่างใกล้ชิดระหว่างการรักษา"]
+            },
+            atarax: {
+                name: "Atarax (Hydroxyzine)",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (50-100 mg qid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "50-100 mg qid (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50%" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "50%" }, "CVVHD": { "std": "50%" }, "CVVHDF": { "std": "50%" }, "SLED": { "std": "50%" } },
+                notes: ["ระวังอาการง่วงซึมและผลข้างเคียงจาก anticholinergic effect"]
+            },
+            atenolol: {
+                name: "Atenolol",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (50-100 mg OD)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "50-100 mg OD (100%)" },
+                    "50-59": { "std": "50-100 mg OD" },
+                    "30-49": { "std": "25-50 mg OD (ปรับลดขนาดยา)" },
+                    "10-29": { "std": "25-50 mg OD (ปรับลดขนาดยา)" },
+                    "<10": { "std": "25 mg OD (ปรับลดขนาดยา)" }
+                },
+                dosingRRT: { "IHD": { "std": "25 mg after HD" }, "CAPD": { "std": "25 mg OD" }, "CVVH": { "std": "25-50 mg OD" }, "CVVHD": { "std": "25-50 mg OD" }, "CVVHDF": { "std": "25-50 mg OD" }, "SLED": { "std": "25 mg OD" } },
+                notes: ["ขับออกทางไตเป็นหลัก จำเป็นต้องปรับลดขนาดยาในผู้ป่วยไตบกพร่อง"]
+            },
+            azathioprine: {
+                name: "Azathioprine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (1.5-2.5 mg/kg q 24h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "1.5-2.5 mg/kg q 24h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 75%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50% after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "50%" } },
+                notes: ["ระวังภาวะไขกระดูกฝ่อ (Myelosuppression)"]
+            },
+            bisoprolol: {
+                name: "Bisoprolol",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (5 mg OD)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "5 mg OD (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 75%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50%" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "50%" } },
+                notes: ["ปรับลดขนาดยาตามระดับการทำงานของไต"]
+            },
+            captopril: {
+                name: "Captopril",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (100% q 8-12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "100% q 8-12h" },
+                    "50-59": { "std": "100% q 8-12h" },
+                    "30-49": { "std": "ปรับลดเหลือ 75% (q 12-18h)" },
+                    "10-29": { "std": "ปรับลดเหลือ 75% (q 12-18h)" },
+                    "<10": { "std": "ปรับลดเหลือ 50% (q 24h)" }
+                },
+                dosingRRT: { "IHD": { "std": "50% q 24h after HD" }, "CAPD": { "std": "50% q 24h" }, "CVVH": { "std": "75% q 12h" }, "CVVHD": { "std": "75% q 12h" }, "CVVHDF": { "std": "75% q 12h" }, "SLED": { "std": "50% q 24h" } },
+                notes: ["ติดตามค่า Serum Creatinine และ Potassium อย่างใกล้ชิด"]
+            },
+            carbamazepine: {
+                name: "Carbamazepine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (200 mg bid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "200 mg bid (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "100%" },
+                    "10-29": { "std": "100%" },
+                    "<10": { "std": "ปรับลดเหลือ 75%" }
+                },
+                dosingRRT: { "IHD": { "std": "75% after HD" }, "CAPD": { "std": "75%" }, "CVVH": { "std": "100%" }, "CVVHD": { "std": "100%" }, "CVVHDF": { "std": "100%" }, "SLED": { "std": "75%" } },
+                notes: ["ติดตามระดับยาในเลือดและอาการข้างเคียงทางระบบประสาท"]
+            },
+            cefazolin: {
+                name: "Cefazolin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (0.25-2 g)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std": "100% q 8h" },
+                    "50-59": { "std": "100% q 8h" },
+                    "30-49": { "std": "100% q 12h" },
+                    "10-29": { "std": "100% q 12h" },
+                    "<10": { "std": "ปรับลดเหลือ 50% q 24-48h" }
+                },
+                dosingRRT: { "IHD": { "std": "15-20 mg/kg after HD" }, "CAPD": { "std": "50% q 24-48h" }, "CVVH": { "std": "100% q 8-12h" }, "CVVHD": { "std": "100% q 8-12h" }, "CVVHDF": { "std": "100% q 8-12h" }, "SLED": { "std": "50% q 24h" } },
+                notes: ["บริหารยาหลังการฟอกเลือดในผู้ป่วย IHD"]
+            },
+            cefepime: {
+                name: "Cefepime",
+                subOptionsLabel: "ข้อบ่งชี้ / ความรุนแรง",
+                subOptions: [
+                    { id: "moderate", name: "Moderate Infection (1-2 g q 8-12h)" },
+                    { id: "severe", name: "Severe Infection / Febrile Neutropenia (2 g q 8h)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "moderate": "1-2 g every 8-12 hr", "severe": "2 g every 8 hr" },
+                    "50-59": { "moderate": "2 g every 12 hr", "severe": "2 g every 8 hr" },
+                    "30-49": { "moderate": "1 g every 12 hr", "severe": "2 g every 12 hr" },
+                    "10-29": { "moderate": "1 g every 24 hr", "severe": "2 g every 24 hr" },
+                    "<10": { "moderate": "500 mg - 1 g every 24 hr", "severe": "1-2 g every 24 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "moderate": "500 mg - 1 g every 24 hr (ให้หลัง HD)", "severe": "1-2 g every 24 hr (ให้หลัง HD)" },
+                    "CAPD": { "moderate": "1 g every 24 hr", "severe": "1 g every 24 hr" },
+                    "CVVH": { "moderate": "1-2 g every 12 hr", "severe": "2 g every 12 hr" },
+                    "CVVHD": { "moderate": "2 g every 12 hr", "severe": "2 g every 12 hr" },
+                    "CVVHDF": { "moderate": "2 g every 12 hr", "severe": "2 g every 12 hr" },
+                    "SLED": { "moderate": "1 g every 12 hr", "severe": "2 g every 12 hr" }
+                },
+                notes: ["เฝ้าระวังภาวะ Neurotoxicity ในผู้ป่วยไตบกพร่องที่ไม่ได้ปรับขนาดยา"]
+            },
+            cefdinir: {
+                name: "Cefdinir",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (300 mg q 12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "300 mg q 12h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "300 mg OD (ปรับลดความถี่)" },
+                    "10-29": { "std": "300 mg OD (ปรับลดความถี่)" },
+                    "<10": { "std": "300 mg q 48h" }
+                },
+                dosingRRT: { "IHD": { "std": "300 mg q 48h after HD" }, "CAPD": { "std": "300 mg q 48h" }, "CVVH": { "std": "300 mg OD" }, "CVVHD": { "std": "300 mg OD" }, "CVVHDF": { "std": "300 mg OD" }, "SLED": { "std": "300 mg q 48h" } },
+                notes: ["ปรับลดขนาดยาเมื่อ CrCl < 30 ml/min"]
+            },
+            cefditoren: {
+                name: "Cefditoren",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (200-400 mg q 12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "200-400 mg q 12h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "200 mg bid (ปรับขนาดยา)" },
+                    "10-29": { "std": "200 mg OD (ปรับขนาดยา)" },
+                    "<10": { "std": "200 mg OD (ปรับขนาดยา)" }
+                },
+                dosingRRT: { "IHD": { "std": "200 mg OD after HD" }, "CAPD": { "std": "200 mg OD" }, "CVVH": { "std": "200 mg bid" }, "CVVHD": { "std": "200 mg bid" }, "CVVHDF": { "std": "200 mg bid" }, "SLED": { "std": "200 mg OD" } },
+                notes: ["ปรับขนาดยาตามระดับการทำงานของไต"]
+            },
+            cefixime: {
+                name: "Cefixime",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (400 mg OD)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "400 mg OD (100%)" },
+                    "50-59": { "std": "300 mg OD (CrCl 21-59)" },
+                    "30-49": { "std": "300 mg OD (CrCl 21-59)" },
+                    "10-29": { "std": "200 mg OD (CrCl <20)" },
+                    "<10": { "std": "200 mg OD (CrCl <20)" }
+                },
+                dosingRRT: { "IHD": { "std": "200 mg OD after HD" }, "CAPD": { "std": "200 mg OD" }, "CVVH": { "std": "300 mg OD" }, "CVVHD": { "std": "300 mg OD" }, "CVVHDF": { "std": "300 mg OD" }, "SLED": { "std": "200 mg OD" } },
+                notes: ["ปรับลดขนาดหรือความถี่ตามฉลากยาอ้างอิง"]
+            },
+            cefoperazone_sulbactam: {
+                name: "Cefoperazone/sulbactam (cef 1 g และ sul 0.5 g / vial 1.5 g)",
+                subOptionsLabel: "ข้อบ่งชี้ / ค่า MIC ของ Sulbactam ต่อเชื้อ CRAB",
+                subOptions: [
+                    { id: "non_abaumannii", name: "Non-Acinetobacter baumannii (1-2 g q 12h)" },
+                    { id: "crab_lt16", name: "CRAB: MIC sulbactam < 16 mg/L (เป้าหมาย 6 g/day)" },
+                    { id: "crab_16_32", name: "CRAB: MIC sulbactam 16-32 mg/L (เป้าหมาย 8-9 g/day)" },
+                    { id: "crab_gt32", name: "CRAB: MIC sulbactam > 32 mg/L (เป้าหมาย 12 g/day)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": {
+                        "non_abaumannii": "1-2 g every 12 hr",
+                        "crab_lt16": "• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n• หรือสูตรร่วม (สำหรับ CrCl ≥ 30): Loading 3-4.5 g cefo/sul + 3-4.5 g ampi/sul drip 30 min | Maint: 3 g cefo/sul + 3 g ampi/sul drip 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr (หรือ 4.5 g cefo/sul + 4.5 g ampi/sul drip 4 hr q 8 hr)\n[ผลรวม Sulbactam = 8-9 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 12 กรัม/วัน]"
+                    },
+                    "50-59": {
+                        "non_abaumannii": "1-2 g every 12 hr",
+                        "crab_lt16": "• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n• หรือสูตรร่วม (สำหรับ CrCl ≥ 30): Loading 3-4.5 g cefo/sul + 3-4.5 g ampi/sul drip 30 min | Maint: 3 g cefo/sul + 3 g ampi/sul drip 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr (หรือ 4.5 g cefo/sul + 4.5 g ampi/sul drip 4 hr q 8 hr)\n[ผลรวม Sulbactam = 8-9 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 12 กรัม/วัน]"
+                    },
+                    "30-49": {
+                        "non_abaumannii": "1-2 g every 12 hr",
+                        "crab_lt16": "• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n• หรือสูตรร่วม (สำหรับ CrCl ≥ 30): Loading 3-4.5 g cefo/sul + 3-4.5 g ampi/sul drip 30 min | Maint: 3 g cefo/sul + 3 g ampi/sul drip 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr (หรือ 4.5 g cefo/sul + 4.5 g ampi/sul drip 4 hr q 8 hr)\n[ผลรวม Sulbactam = 8-9 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 12 กรัม/วัน]"
+                    },
+                    "10-29": {
+                        "non_abaumannii": "1 g every 12 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CrCl 15-29 ml/min]:\n• Loading: 3-4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CrCl 15-29 ml/min - สูตรร่วม]:\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CrCl 15-29 ml/min - สูตรร่วม]:\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "<10": {
+                        "non_abaumannii": "500 mg every 12 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CrCl < 15 ml/min]:\n• Loading: 3-4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 3-4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CrCl < 15 ml/min - สูตรร่วม]:\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CrCl < 15 ml/min - สูตรร่วม]:\n• Loading: 4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min PLUS 4.5 g ของ ampi/sul + NSS 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr PLUS 3 g ของ ampi/sul + NSS 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]"
+                    }
+                },
+                dosingRRT: {
+                    "IHD": {
+                        "non_abaumannii": "500 mg every 12 hr (หลัง HD)",
+                        "crab_lt16": "• Loading: 3-4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr (บริหารยาหลังเสร็จสิ้น HD)\n[ผลรวม Sulbactam = 3-4 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 12 hr (บริหารยาหลังเสร็จสิ้น HD)\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr (บริหารยาหลังเสร็จสิ้น HD)\n[ผลรวม Sulbactam = 6 กรัม/วัน]"
+                    },
+                    "CAPD": {
+                        "non_abaumannii": "500 mg every 12 hr",
+                        "crab_lt16": "• Loading: 3-4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 3-4 กรัม/วัน]",
+                        "crab_16_32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_gt32": "• สูตรร่วม (Combination Regimen):\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]"
+                    },
+                    "CVVH": {
+                        "non_abaumannii": "1-2 g every 12 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 3-4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 4.5 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "CVVHD": {
+                        "non_abaumannii": "1-2 g every 12 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 3-4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 4.5 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "CVVHDF": {
+                        "non_abaumannii": "1-2 g every 12 hr",
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 3-4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 3 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CRRT - สูตรร่วม]:\n• Loading: 4.5 g cefo/sul + 4.5 g ampi/sul IV drip in 30 min\n• Maintenance: 4.5 g cefo/sul + 3 g ampi/sul IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "SLED": {
+                        "non_abaumannii": "1-2 g every 12 hr",
+                        "crab_lt16": "• Loading: 3-4.5 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 3 g ของ cefo/sul + NSS/D5W 100 mL IV drip in 4 hr q 6-8 hr",
+                        "crab_16_32": "• สูตรร่วม: Loading 4.5 g cefo/sul + 4.5 g ampi/sul drip 30 min | Maint: 3 g cefo/sul + 3 g ampi/sul drip 4 hr q 8-12 hr",
+                        "crab_gt32": "• สูตรร่วม: Loading 4.5 g cefo/sul + 4.5 g ampi/sul drip 30 min | Maint: 3-4.5 g cefo/sul + 3 g ampi/sul drip 4 hr q 8 hr"
+                    }
+                },
+                notes: [
+                    "รูปแบบยาคู่ผสม Cefoperazone/sulbactam ขนาด 1.5 g/vial ประกอบด้วย Cefoperazone 1 g และ Sulbactam 0.5 g (ตัวทำละลายเจือจาง: NSS หรือ D5W 100 mL)",
+                    "⚠️ ข้อควรระวังเฉพาะ Cefoperazone (Bleeding Risk): โครงสร้างของยา Cefoperazone ประกอบด้วยหมู่ N-methylthiotetrazole ซึ่งทำให้เกิด hypoprothrombinemia และเกิด bleeding ได้ สำหรับผู้ป่วยที่มีความเสี่ยงต่อการเกิด bleeding ได้ง่าย แนะนำป้องกันด้วย Vitamin K 10 mg IV สัปดาห์ละ 1 ครั้ง (โดยเริ่มหลังจากได้รับ Cefoperazone 3 วัน)",
+                    "⚠️ การปรับขนาดยาคู่ผสม: หากเลือกขนาดยา Cefoperazone/sulbactam 4.5 g IV q 6 hr (Cefoperazone 12 g/day, Sulbactam 6 g/day) โดยยา Cefoperazone ไม่จำเป็นต้องปรับขนาดตามค่าการทำงานของไต แต่ต้องระวังการปรับขนาดตามค่าการทำงานของตับ และหากให้ร่วมกับ Ampicillin/sulbactam ต้องระวังการสะสมของ Ampicillin ในผู้ป่วยไตบกพร่อง",
+                    "สำหรับผู้ป่วยภาวะวิกฤต Sepsis หรือ Septic shock ที่มีการทำงานของไตผิดปกติ แนะนำให้ขนาดยาสำหรับการทำงานของไตปกติ (Full dose) เป็นระยะเวลา 24 ชั่วโมงแรก หลังจากนั้นจึงปรับขนาดยาตามค่า CrCl (เป้าหมาย PK/PD: fT > MIC ร้อยละ 75-100)"
+                ]
+            },
+            cefotaxime: {
+                name: "Cefotaxime",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (1-2 g)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std": "q 6-12h" },
+                    "50-59": { "std": "q 6-12h" },
+                    "30-49": { "std": "q 6-12h" },
+                    "10-29": { "std": "q 6-12h" },
+                    "<10": { "std": "q 24h หรือปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "0.5-2 g after HD" }, "CAPD": { "std": "q 24h" }, "CVVH": { "std": "q 6-12h" }, "CVVHD": { "std": "q 6-12h" }, "CVVHDF": { "std": "q 6-12h" }, "SLED": { "std": "q 12h" } },
+                notes: ["ให้ยาหลังฟอกเลือดในผู้ป่วย IHD"]
+            },
+            cefoxitin: {
+                name: "Cefoxitin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (1-2 g)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std": "q 6-8h" },
+                    "50-59": { "std": "q 6-8h" },
+                    "30-49": { "std": "q 8-12h" },
+                    "10-29": { "std": "q 8-12h" },
+                    "<10": { "std": "q 24-48h" }
+                },
+                dosingRRT: { "IHD": { "std": "1 g after HD" }, "CAPD": { "std": "q 24-48h" }, "CVVH": { "std": "q 8-12h" }, "CVVHD": { "std": "q 8-12h" }, "CVVHDF": { "std": "q 8-12h" }, "SLED": { "std": "q 12h" } },
+                notes: ["ปรับขนาดยาและให้เสริมหลัง HD"]
+            },
+            ceftazidime: {
+                name: "Ceftazidime",
+                subOptionsLabel: "ความรุนแรงของโรค",
+                subOptions: [
+                    { id: "mild-mod", name: "Mild to Moderate Infection (1-2 g q 8h)" },
+                    { id: "severe", name: "Severe / Pseudomonal Infection (2 g q 8h)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "mild-mod": "1-2 g every 8 hr", "severe": "2 g every 8 hr" },
+                    "50-59": { "mild-mod": "1-2 g every 8 hr", "severe": "2 g every 8 hr" },
+                    "30-49": { "mild-mod": "1 g every 12 hr", "severe": "2 g every 12 hr" },
+                    "10-29": { "mild-mod": "1 g every 24 hr", "severe": "2 g every 24 hr" },
+                    "<10": { "mild-mod": "500 mg - 1 g every 24 hr", "severe": "1 g every 24 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "mild-mod": "500 mg - 1 g every 24 hr (ให้หลัง HD)", "severe": "1 g every 24 hr (ให้หลัง HD)" },
+                    "CAPD": { "mild-mod": "1 g every 24 hr", "severe": "1 g every 24 hr" },
+                    "CVVH": { "mild-mod": "1 g every 12 hr", "severe": "2 g every 12 hr" },
+                    "CVVHD": { "mild-mod": "2 g every 12 hr", "severe": "2 g every 12 hr" },
+                    "CVVHDF": { "mild-mod": "2 g every 12 hr", "severe": "2 g every 12 hr" },
+                    "SLED": { "mild-mod": "1 g every 12 hr", "severe": "2 g every 12 hr" }
+                },
+                notes: ["บริหารยา 'หลัง' การฟอกเลือดเสร็จสิ้นเสมอในวันที่มี IHD"]
+            },
+            ceftazidime_avibactam: {
+                name: "Ceftazidime/avibactam",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (2.5 g q 8h)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std": "2.5 g every 8 hr" },
+                    "50-59": { "std": "1.25 g every 8 hr" },
+                    "30-49": { "std": "1.25 g every 8 hr" },
+                    "10-29": { "std": "0.94 g every 12 hr" },
+                    "<10": { "std": "0.94 g every 24 hr" }
+                },
+                dosingRRT: { "IHD": { "std": "0.94 g every 24-48 hr (ให้หลัง HD)" }, "CAPD": { "std": "0.94 g every 48 hr" }, "CVVH": { "std": "1.25 g every 8 hr" }, "CVVHD": { "std": "1.25 g every 8 hr" }, "CVVHDF": { "std": "1.25 g every 8 hr" }, "SLED": { "std": "0.94 g every 12-24 hr" } },
+                notes: ["ใช้เป็นหลักในการรักษาเชื้อ CRE ที่สร้าง KPC หรือ OXA-48"]
+            },
+            cefuroxime_axetil: {
+                name: "Cefuroxime axetil",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (250-500 mg q 12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "250-500 mg q 12h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "100%" },
+                    "10-29": { "std": "100%" },
+                    "<10": { "std": "100%" }
+                },
+                dosingRRT: { "IHD": { "std": "100%" }, "CAPD": { "std": "100%" }, "CVVH": { "std": "100%" }, "CVVHD": { "std": "100%" }, "CVVHDF": { "std": "100%" }, "SLED": { "std": "100%" } },
+                notes: ["ไม่ต้องปรับขนาดยาตามการทำงานของไต"]
+            },
+            chloroquine: {
+                name: "Chloroquine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "100%" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "100%" },
+                    "10-29": { "std": "100%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "Dose for GFR<10 after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "100%" }, "CVVHD": { "std": "100%" }, "CVVHDF": { "std": "100%" }, "SLED": { "std": "50%" } },
+                notes: ["ปรับลดขนาดยาลง 50% เมื่อ CrCl < 10 ml/min"]
+            },
+            ciprofloxacin: {
+                name: "Ciprofloxacin",
+                subOptionsLabel: "ขนาดและทางบริหาร",
+                subOptions: [
+                    { id: "iv_std", name: "Ciprofloxacin IV (400 mg q 8-12h)" },
+                    { id: "po_std", name: "Ciprofloxacin Oral (500-750 mg q 12h)" }
+                ],
+                routes: "IV / Oral",
+                dosingCrCl: {
+                    ">=60": { "iv_std": "400 mg every 8-12 hr", "po_std": "500-750 mg every 12 hr" },
+                    "50-59": { "iv_std": "400 mg every 12 hr", "po_std": "500 mg every 12 hr" },
+                    "30-49": { "iv_std": "400 mg every 12 hr", "po_std": "250-500 mg every 12 hr" },
+                    "10-29": { "iv_std": "200-400 mg every 18-24 hr", "po_std": "250-500 mg every 24 hr" },
+                    "<10": { "iv_std": "200-400 mg every 24 hr", "po_std": "250-500 mg every 24 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "iv_std": "200-400 mg every 24 hr (หลัง HD)", "po_std": "250 mg po bid / 200 mg iv (หลัง HD)" },
+                    "CAPD": { "iv_std": "200-400 mg every 24 hr", "po_std": "250-500 mg every 24 hr" },
+                    "CVVH": { "iv_std": "200-400 mg every 12 hr", "po_std": "250-500 mg every 12 hr" },
+                    "CVVHD": { "iv_std": "400 mg every 12 hr", "po_std": "500 mg every 12 hr" },
+                    "CVVHDF": { "iv_std": "400 mg every 12 hr", "po_std": "500 mg every 12 hr" },
+                    "SLED": { "iv_std": "200-400 mg every 12-24 hr", "po_std": "250-500 mg every 12-24 hr" }
+                },
+                notes: ["หลีกเลี่ยงการรับประทานพร้อมยาลดกรด นม หรือ cations (Fe, Ca, Mg)"]
+            },
+            clarithromycin: {
+                name: "Clarithromycin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (250-500 mg q 12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "250-500 mg q 12h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50-100%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50-100%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50% after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "100%" }, "CVVHD": { "std": "100%" }, "CVVHDF": { "std": "100%" }, "SLED": { "std": "50%" } },
+                notes: ["ปรับลดขนาดยาลง 50% ในผู้ป่วยไตบกพร่องรุนแรง"]
+            },
+            clofibrate: {
+                name: "Clofibrate",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (500-1000 mg bid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "500-1000 mg bid (q 6-12h)" },
+                    "50-59": { "std": "q 6-12h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 12-18h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 12-18h" },
+                    "<10": { "std": "Avoid (หลีกเลี่ยง)" }
+                },
+                dosingRRT: { "IHD": { "std": "Avoid" }, "CAPD": { "std": "Avoid" }, "CVVH": { "std": "q 12-18h" }, "CVVHD": { "std": "q 12-18h" }, "CVVHDF": { "std": "q 12-18h" }, "SLED": { "std": "Avoid" } },
+                notes: ["หลีกเลี่ยงการใช้ในผู้ป่วยโรคไตเรื้อรังรุนแรง"]
+            },
+            codeine: {
+                name: "Codeine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (30-60 mg q 4-6h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "30-60 mg q 4-6h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 75%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50% after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "50%" } },
+                notes: ["ระวังการคั่งของสารเมตาบอไลต์และอาการง่วงซึมรุนแรง"]
+            },
+            colchicine: {
+                name: "Colchicine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (0.5-1 mg OD)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "0.5-1 mg OD (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50-100%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50-100%" },
+                    "<10": { "std": "ปรับลดเหลือ 25%" }
+                },
+                dosingRRT: { "IHD": { "std": "25% after HD" }, "CAPD": { "std": "25%" }, "CVVH": { "std": "50-100%" }, "CVVHD": { "std": "50-100%" }, "CVVHDF": { "std": "50-100%" }, "SLED": { "std": "25%" } },
+                notes: ["ปรับลดขนาดยาลงเหลือ 25% ในผู้ป่วยไตวายเรื้อรัง"]
+            },
+            colistin: {
+                name: "Colistin (Colistimethate Sodium)",
+                subOptionsLabel: "เป้าหมายการรักษา MDR",
+                subOptions: [{ id: "std", name: "Target AUC 50 mg*h/L (CBA Unit)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std": "Loading 300 mg CBA, Maint 150 mg CBA q 12h" },
+                    "50-59": { "std": "Loading 300 mg CBA, Maint 150 mg CBA q 12h" },
+                    "30-49": { "std": "Loading 300 mg CBA, Maint 100-130 mg CBA q 12h" },
+                    "10-29": { "std": "Loading 300 mg CBA, Maint 75-100 mg CBA q 12h" },
+                    "<10": { "std": "Loading 300 mg CBA, Maint 100 mg CBA q 24h" }
+                },
+                dosingRRT: {
+                    "IHD": { "std": "Loading 300 mg CBA, วันไม่มี HD ให้ 50 mg q 24h | วัน HD เพิ่ม 50 mg หลัง HD" },
+                    "CAPD": { "std": "Loading 300 mg CBA, Maint 100 mg CBA q 24h" },
+                    "CVVH": { "std": "Loading 300 mg CBA, Maint 100 mg CBA q 12h" },
+                    "CVVHD": { "std": "Loading 300 mg CBA, Maint 150 mg CBA q 12h" },
+                    "CVVHDF": { "std": "Loading 300 mg CBA, Maint 150 mg CBA q 12h" },
+                    "SLED": { "std": "Loading 300 mg CBA, Maint 100 mg CBA q 12h (เติม 50 mg หลัง SLED)" }
+                },
+                notes: ["หน่วยอิงตาม Colistin Base Activity (CBA): 150 mg CBA ≈ 4.5 million IU (MIU)", "จำเป็นต้องให้ Loading Dose 300 mg CBA (9 MIU) ในเข็มแรกเสมอ"]
+            },
+            cotrimoxazole: {
+                name: "Co-trimoxazole (TMP/SMX)",
+                subOptionsLabel: "ข้อบ่งชี้การรักษา",
+                subOptions: [
+                    { id: "pcp_severe", name: "PCP Treatment / Severe Infection (15-20 mg/kg/day TMP)" },
+                    { id: "usual_melio", name: "Melioidosis / S. maltophilia / Usual Dose (240-320 mg TMP q 12h)" }
+                ],
+                routes: "IV / Oral",
+                dosingCrCl: {
+                    ">=60": { "pcp_severe": "15-20 mg/kg/day (TMP) แบ่ง q 6-8h", "usual_melio": "240-320 mg (TMP) every 12 hr" },
+                    "50-59": { "pcp_severe": "15-20 mg/kg/day (TMP) แบ่ง q 6-8h", "usual_melio": "240-320 mg (TMP) every 12 hr" },
+                    "30-49": { "pcp_severe": "15-20 mg/kg/day (TMP) แบ่ง q 6-8h", "usual_melio": "240-320 mg (TMP) every 12 hr" },
+                    "10-29": { "pcp_severe": "7.5-10 mg/kg/day (TMP) แบ่ง q 12h", "usual_melio": "120-160 mg (TMP) every 12 hr" },
+                    "<10": { "pcp_severe": "7.5-10 mg/kg/day (TMP) แบ่ง q 12h", "usual_melio": "120-160 mg (TMP) every 12 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "pcp_severe": "7.5-10 mg/kg/day (TMP) (ให้หลัง HD)", "usual_melio": "120-160 mg (TMP) every 12 hr (หลัง HD)" },
+                    "CAPD": { "pcp_severe": "7.5-10 mg/kg/day (TMP)", "usual_melio": "120-160 mg (TMP) every 12 hr" },
+                    "CVVH": { "pcp_severe": "15-20 mg/kg/day (TMP) แบ่ง q 8-12h", "usual_melio": "240-320 mg (TMP) every 12 hr" },
+                    "CVVHD": { "pcp_severe": "15-20 mg/kg/day (TMP) แบ่ง q 8-12h", "usual_melio": "240-320 mg (TMP) every 12 hr" },
+                    "CVVHDF": { "pcp_severe": "15-20 mg/kg/day (TMP) แบ่ง q 8-12h", "usual_melio": "240-320 mg (TMP) every 12 hr" },
+                    "SLED": { "pcp_severe": "7.5-10 mg/kg/day (TMP)", "usual_melio": "120-160 mg (TMP) every 12 hr" }
+                },
+                notes: ["ผสมใน D5W เท่านั้น ห้ามผสมใน NSS หรือนำไปแช่ตู้เย็นเนื่องจากจะตกตะกอนได้ง่าย"]
+            },
+            cyclophosphamide: {
+                name: "Cyclophosphamide",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (1-5 mg/kg q 24h)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "1-5 mg/kg q 24h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "100%" },
+                    "10-29": { "std": "100%" },
+                    "<10": { "std": "ปรับลดเหลือ 75%" }
+                },
+                dosingRRT: { "IHD": { "std": "75% after HD" }, "CAPD": { "std": "75%" }, "CVVH": { "std": "100%" }, "CVVHD": { "std": "100%" }, "CVVHDF": { "std": "100%" }, "SLED": { "std": "75%" } },
+                notes: ["ปรับลดขนาดยาลงเล็กน้อยในผู้ป่วยไตวายระยะสุดท้าย"]
+            },
+            d4t: {
+                name: "d4T (Stavudine)",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (30-40 mg q 12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "30-40 mg q 12h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50% (q 12-24h)" },
+                    "10-29": { "std": "ปรับลดเหลือ 50% (q 12-24h)" },
+                    "<10": { "std": "ปรับลดเหลือ 50% (q 24h)" }
+                },
+                dosingRRT: { "IHD": { "std": "Dose for GFR<10 after HD" }, "CAPD": { "std": "50% q 24h" }, "CVVH": { "std": "50% q 12-24h" }, "CVVHD": { "std": "50% q 12-24h" }, "CVVHDF": { "std": "50% q 12-24h" }, "SLED": { "std": "50% q 24h" } },
+                notes: ["ปรับลดขนาดยาและความถี่ตามการทำงานของไต"]
+            },
+            digoxin: {
+                name: "Digoxin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (0.25-0.5 mg q 24h)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "0.25-0.5 mg q 24h (100%)" },
+                    "50-59": { "std": "100% q 24h" },
+                    "30-49": { "std": "ปรับลดเหลือ 25-75% (q 36h)" },
+                    "10-29": { "std": "ปรับลดเหลือ 25-75% (q 36h)" },
+                    "<10": { "std": "ปรับลดเหลือ 10-25% (q 48h)" }
+                },
+                dosingRRT: { "IHD": { "std": "10-25% q 48h after HD" }, "CAPD": { "std": "10-25% q 48h" }, "CVVH": { "std": "25-75% q 36h" }, "CVVHD": { "std": "25-75% q 36h" }, "CVVHDF": { "std": "25-75% q 36h" }, "SLED": { "std": "10-25% q 48h" } },
+                notes: ["ติดตามระดับยาในเลือด (Digoxin level) และระวังภาวะพิษจากยา"]
+            },
+            enalapril: {
+                name: "Enalapril",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (100%)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "100%" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50-100%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50-100%" },
+                    "<10": { "std": "ปรับลดเหลือ 25%" }
+                },
+                dosingRRT: { "IHD": { "std": "25% after HD" }, "CAPD": { "std": "25%" }, "CVVH": { "std": "50-100%" }, "CVVHD": { "std": "50-100%" }, "CVVHDF": { "std": "50-100%" }, "SLED": { "std": "25%" } },
+                notes: ["ติดตามความดันโลหิตและการทำงานของไตอย่างใกล้ชิด"]
+            },
+            ertapenem: {
+                name: "Ertapenem",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (1 g q 24h)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std": "1 g every 24 hr" },
+                    "50-59": { "std": "1 g every 24 hr" },
+                    "30-49": { "std": "1 g every 24 hr" },
+                    "10-29": { "std": "500 mg every 24 hr" },
+                    "<10": { "std": "500 mg every 24 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "std": "500 mg every 24 hr (หากให้ยาล่วงหน้า < 6 ชม. ก่อน HD ให้เติม 150 mg หลัง HD)" },
+                    "CAPD": { "std": "500 mg every 24 hr" },
+                    "CVVH": { "std": "1 g every 24 hr" },
+                    "CVVHD": { "std": "1 g every 24 hr" },
+                    "CVVHDF": { "std": "1 g every 24 hr" },
+                    "SLED": { "std": "500 mg every 24 hr" }
+                },
+                notes: ["กรณีผู้ป่วยมี Albumin < 2.5 g/dL อาจพิจารณาปรับขนาดยาตามบริบทคลินิก"]
+            },
+            fexofenadine: {
+                name: "Fexofenadine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (60 mg bid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "60 mg bid (q 12h)" },
+                    "50-59": { "std": "q 12h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 12-24h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 12-24h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 24h" }
+                },
+                dosingRRT: { "IHD": { "std": "q 24h after HD" }, "CAPD": { "std": "q 24h" }, "CVVH": { "std": "q 12-24h" }, "CVVHD": { "std": "q 12-24h" }, "CVVHDF": { "std": "q 12-24h" }, "SLED": { "std": "q 24h" } },
+                notes: ["ปรับความถี่การบริหารยาเมื่อ CrCl ลดลง"]
+            },
+            fluconazole: {
+                name: "Fluconazole",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (100-400 mg OD)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "100-400 mg OD (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "100% after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "50%" }, "CVVHD": { "std": "50%" }, "CVVHDF": { "std": "50%" }, "SLED": { "std": "50%" } },
+                notes: ["ให้ยาขนาดเต็ม (100%) หลังการฟอกเลือดในวันที่มี IHD"]
+            },
+            fosfomycin: {
+                name: "Fosfomycin",
+                subOptionsLabel: "ข้อบ่งชี้ MDR / Severe Infection",
+                subOptions: [{ id: "std_mdr", name: "MDR Severe Infection (4 g q 6h)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std_mdr": "4 g every 6 hr" },
+                    "50-59": { "std_mdr": "4 g every 8 hr" },
+                    "30-49": { "std_mdr": "4 g every 8-12 hr" },
+                    "10-29": { "std_mdr": "2-4 g every 12-24 hr" },
+                    "<10": { "std_mdr": "2 g every 24-48 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "std_mdr": "2-4 g หลัง HD ทุกครั้ง" },
+                    "CAPD": { "std_mdr": "4 g every 12 hr" },
+                    "CVVH": { "std_mdr": "4 g every 12 hr" },
+                    "CVVHD": { "std_mdr": "4 g every 8-12 hr" },
+                    "CVVHDF": { "std_mdr": "4 g every 8 hr" },
+                    "SLED": { "std_mdr": "2-4 g every 12 hr" }
+                },
+                notes: ["ระวังโซเดียมสูง (~14.4 mEq ต่อ Fosfomycin 1 g) เฝ้าระวัง Hypernatremia"]
+            },
+            gabapentin: {
+                name: "Gabapentin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (300-600 mg tid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "300-600 mg tid (400 tid)" },
+                    "50-59": { "std": "400 mg tid" },
+                    "30-49": { "std": "300 mg q 12-24h" },
+                    "10-29": { "std": "300 mg q 12-24h" },
+                    "<10": { "std": "300 mg OD" }
+                },
+                dosingRRT: { "IHD": { "std": "300 mg after HD" }, "CAPD": { "std": "300 mg OD" }, "CVVH": { "std": "300 mg q 12h" }, "CVVHD": { "std": "300 mg q 12h" }, "CVVHDF": { "std": "300 mg q 12h" }, "SLED": { "std": "300 mg OD" } },
+                notes: ["ปรับลดขนาดยาและความถี่ตามค่า CrCl อย่างเคร่งครัด"]
+            },
+            gemfibrozil: {
+                name: "Gemfibrozil",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (600 mg bid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "600 mg bid (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 75%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50% after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "50%" } },
+                notes: ["ปรับลดขนาดยาลงในผู้ป่วยไตบกพร่อง"]
+            },
+            gentamicin: {
+                name: "Gentamicin",
+                subOptionsLabel: "ข้อบ่งชี้ / ชนิดเชื้อ",
+                subOptions: [
+                    { id: "gn_std", name: "Gram-negative Infection (5-7 mg/kg q 24h)" },
+                    { id: "gp_synergy", name: "Gram-positive Synergistic [Enterococcus] (3 mg/kg q 24h)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "gn_std": "5-7 mg/kg every 24 hr (100%)", "gp_synergy": "3 mg/kg every 24 hr" },
+                    "50-59": { "gn_std": "5-7 mg/kg every 24 hr (100%)", "gp_synergy": "3 mg/kg every 24 hr" },
+                    "30-49": { "gn_std": "5-7 mg/kg every 24 hr (100%)", "gp_synergy": "3 mg/kg every 24 hr" },
+                    "10-29": { "gn_std": "100% q 48-72h (ขยายความถี่)", "gp_synergy": "3 mg/kg every 48-72 hr" },
+                    "<10": { "gn_std": "100% q 48-72h (ขยายความถี่)", "gp_synergy": "3 mg/kg every 48-72 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "gn_std": "Full dose after HD", "gp_synergy": "Full dose after HD" },
+                    "CAPD": { "gn_std": "5 mg/kg every 72 hr", "gp_synergy": "3 mg/kg every 72 hr" },
+                    "CVVH": { "gn_std": "5 mg/kg every 48 hr", "gp_synergy": "3 mg/kg every 48 hr" },
+                    "CVVHD": { "gn_std": "5 mg/kg every 48 hr", "gp_synergy": "3 mg/kg every 48 hr" },
+                    "CVVHDF": { "gn_std": "5 mg/kg every 48 hr", "gp_synergy": "3 mg/kg every 48 hr" },
+                    "SLED": { "gn_std": "5 mg/kg every 48 hr", "gp_synergy": "3 mg/kg every 48 hr" }
+                },
+                notes: ["ติดตามระดับยาในเลือด (TDM) เพื่อประสิทธิภาพและความปลอดภัย"]
+            },
+            glipizide: {
+                name: "Glipizide",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (2.5-15 mg OD)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "2.5-15 mg OD (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50%" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "50%" }, "CVVHD": { "std": "50%" }, "CVVHDF": { "std": "50%" }, "SLED": { "std": "50%" } },
+                notes: ["ระวังภาวะน้ำตาลในเลือดต่ำ (Hypoglycemia) ในผู้ป่วยไตบกพร่อง"]
+            },
+            hctz: {
+                name: "HCTZ (Hydrochlorothiazide)",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (25-50 mg bid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "25-50 mg bid (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "100%" },
+                    "10-29": { "std": "100%" },
+                    "<10": { "std": "Ineffective (ไม่ได้ผล)" }
+                },
+                dosingRRT: { "IHD": { "std": "Ineffective" }, "CAPD": { "std": "Ineffective" }, "CVVH": { "std": "100%" }, "CVVHD": { "std": "100%" }, "CVVHDF": { "std": "100%" }, "SLED": { "std": "Ineffective" } },
+                notes: ["ยาขับปัสสาวะกลุ่ม Thiazide จะไม่มีประสิทธิภาพเมื่อ CrCl ต่ำกว่า 30 ml/min"]
+            },
+            hydralazine: {
+                name: "Hydralazine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (25-50 mg tid)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "25-50 mg tid (q 8h)" },
+                    "50-59": { "std": "q 8h" },
+                    "30-49": { "std": "q 8h" },
+                    "10-29": { "std": "q 8h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 8-16h" }
+                },
+                dosingRRT: { "IHD": { "std": "q 8-16h after HD" }, "CAPD": { "std": "q 8-16h" }, "CVVH": { "std": "q 8h" }, "CVVHD": { "std": "q 8h" }, "CVVHDF": { "std": "q 8h" }, "SLED": { "std": "q 8-16h" } },
+                notes: ["ปรับความถี่การให้ยาห่างขึ้นเมื่อ CrCl < 10 ml/min"]
+            },
+            hydroxyurea: {
+                name: "Hydroxyurea",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (20-30 mg/kg q 24h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "20-30 mg/kg q 24h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "ปรับลดเหลือ 20%" }
+                },
+                dosingRRT: { "IHD": { "std": "20% after HD" }, "CAPD": { "std": "20%" }, "CVVH": { "std": "50%" }, "CVVHD": { "std": "50%" }, "CVVHDF": { "std": "50%" }, "SLED": { "std": "20%" } },
+                notes: ["ติดตามค่าทางโลหิตวิทยาและปรับขนาดยาตามการทำงานของไต"]
+            },
+            imipenem: {
+                name: "Imipenem/cilastatin",
+                subOptionsLabel: "ความรุนแรงของโรค / ค่า MIC",
+                subOptions: [
+                    { id: "usual", name: "Usual Infection [MIC ≤ 2 mcg/mL] (500 mg q 6h หรือ 1 g q 8h)" },
+                    { id: "severe", name: "Severe / Resistant / Melioidosis [MIC 4-8 mcg/mL] (1 g q 6-8h)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "usual": "500 mg q 6h หรือ 1 g q 8h", "severe": "1 g every 6-8 hr" },
+                    "50-59": { "usual": "500 mg q 6h หรือ 1 g q 8h", "severe": "1 g every 6-8 hr" },
+                    "30-49": { "usual": "500 mg q 8h หรือ 250 mg q 6h", "severe": "500 mg every 6-8 hr" },
+                    "10-29": { "usual": "250 mg every 8 hr", "severe": "250 mg every 6 hr" },
+                    "<10": { "usual": "250 mg every 12 hr", "severe": "250 mg every 6 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "usual": "250 mg every 12 hr (หลัง HD)", "severe": "250 mg every 6 hr (หลัง HD)" },
+                    "CAPD": { "usual": "250 mg every 12 hr", "severe": "250 mg every 6 hr" },
+                    "CVVH": { "usual": "500 mg every 6-8 hr", "severe": "500 mg every 6-8 hr" },
+                    "CVVHD": { "usual": "500 mg every 6-8 hr", "severe": "500 mg every 6-8 hr" },
+                    "CVVHDF": { "usual": "500 mg every 6-8 hr", "severe": "500 mg every 6-8 hr" },
+                    "SLED": { "usual": "250-500 mg every 8-12 hr", "severe": "500 mg every 8 hr" }
+                },
+                notes: ["ระวังความเสี่ยงต่อการเกิดอาการชัก โดยเฉพาะในผู้ป่วย CrCl < 30 ml/min"]
+            },
+            itraconazole: {
+                name: "Itraconazole",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (100-200 mg q 12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "100-200 mg q 12h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "100%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "100 mg q 12-24h after HD" }, "CAPD": { "std": "100 mg q 12-24h" }, "CVVH": { "std": "100%" }, "CVVHD": { "std": "100%" }, "CVVHDF": { "std": "100%" }, "SLED": { "std": "100 mg q 12-24h" } },
+                notes: ["ปรับลดขนาดยาลงเมื่อ CrCl < 30 ml/min"]
+            },
+            lamivudine: {
+                name: "Lamivudine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (150-300 mg q 12-24h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "150-300 mg q 12-24h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50-150 mg OD" },
+                    "10-29": { "std": "ปรับลดเหลือ 50-150 mg OD" },
+                    "<10": { "std": "ปรับลดเหลือ 25-50 mg OD" }
+                },
+                dosingRRT: { "IHD": { "std": "25-50 mg OD after HD" }, "CAPD": { "std": "25-50 mg OD" }, "CVVH": { "std": "50-150 mg OD" }, "CVVHD": { "std": "50-150 mg OD" }, "CVVHDF": { "std": "50-150 mg OD" }, "SLED": { "std": "25-50 mg OD" } },
+                notes: ["ปรับลดขนาดยาและความถี่ตามระดับ CrCl"]
+            },
+            lamotrigine: {
+                name: "Lamotrigine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (100-500 mg OD)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "100-500 mg OD (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 75%" },
+                    "<10": { "std": "100 mg วันเว้นวัน" }
+                },
+                dosingRRT: { "IHD": { "std": "100 mg วันเว้นวัน after HD" }, "CAPD": { "std": "100 mg วันเว้นวัน" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "100 mg วันเว้นวัน" } },
+                notes: ["ปรับลดขนาดยาในผู้ป่วยโรคไตเรื้อรัง"]
+            },
+            levofloxacin: {
+                name: "Levofloxacin",
+                subOptionsLabel: "ขนาดเริ่มต้นปกติ",
+                subOptions: [
+                    { id: "high_dose", name: "High Dose Regimen (750 mg q 24h)" },
+                    { id: "std_dose", name: "Standard Regimen (500 mg q 24h)" }
+                ],
+                routes: "IV / Oral",
+                dosingCrCl: {
+                    ">=60": { "high_dose": "750 mg every 24 hr", "std_dose": "500 mg every 24 hr" },
+                    "50-59": { "high_dose": "750 mg every 24 hr", "std_dose": "500 mg every 24 hr" },
+                    "30-49": { "high_dose": "250-750 mg q 24-48h", "std_dose": "250-750 mg q 24-48h" },
+                    "10-29": { "high_dose": "250-500 mg q 48h", "std_dose": "250-500 mg q 48h" },
+                    "<10": { "high_dose": "250-500 mg q 48h", "std_dose": "250-500 mg q 48h" }
+                },
+                dosingRRT: {
+                    "IHD": { "high_dose": "Dose for GFR<10 after HD", "std_dose": "Dose for GFR<10 after HD" },
+                    "CAPD": { "high_dose": "250-500 mg q 48h", "std_dose": "250-500 mg q 48h" },
+                    "CVVH": { "high_dose": "750 mg every 24 hr", "std_dose": "500 mg every 24 hr" },
+                    "CVVHD": { "high_dose": "750 mg every 24 hr", "std_dose": "500 mg every 24 hr" },
+                    "CVVHDF": { "high_dose": "750 mg every 24 hr", "std_dose": "500 mg every 24 hr" },
+                    "SLED": { "high_dose": "500 mg every 24-48 hr", "std_dose": "250-500 mg every 24-48 hr" }
+                },
+                notes: ["Bioavailability ทางการกินสูง สามารถ Switch เป็น Oral dose ในอัตราส่วน 1:1"]
+            },
+            lithium: {
+                name: "Lithium",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (0.9-1.2 gm OD)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "0.9-1.2 gm OD (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50-75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50-75%" },
+                    "<10": { "std": "ปรับลดเหลือ 25-50%" }
+                },
+                dosingRRT: { "IHD": { "std": "25-50% after HD" }, "CAPD": { "std": "25-50%" }, "CVVH": { "std": "50-75%" }, "CVVHD": { "std": "50-75%" }, "CVVHDF": { "std": "50-75%" }, "SLED": { "std": "25-50%" } },
+                notes: ["ติดตามระดับยาในเลือด (Lithium level) อย่างใกล้ชิดเพื่อป้องกันพิษ"]
+            },
+            loratadine: {
+                name: "Loratadine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (10 mg q 24h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "10 mg q 24h (100%)" },
+                    "50-59": { "std": "q 24h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 24-48h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 24-48h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 48h" }
+                },
+                dosingRRT: { "IHD": { "std": "q 48h after HD" }, "CAPD": { "std": "q 48h" }, "CVVH": { "std": "q 24-48h" }, "CVVHD": { "std": "q 24-48h" }, "CVVHDF": { "std": "q 24-48h" }, "SLED": { "std": "q 48h" } },
+                notes: ["ปรับความถี่การบริหารยาเป็นวันเว้นวันเมื่อ CrCl < 10 ml/min"]
+            },
+            melphalan: {
+                name: "Melphalan",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (6 mg q 24h)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "6 mg q 24h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 75%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50% after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "50%" } },
+                notes: ["ปรับลดขนาดยาลงตามระดับการทำงานของไต"]
+            },
+            meropenem: {
+                name: "Meropenem",
+                subOptionsLabel: "ข้อบ่งชี้ / ความรุนแรง / MIC",
+                subOptions: [
+                    { id: "usual", name: "Usual Infection (1 g q 8h)" },
+                    { id: "severe_meningitis", name: "Severe / Meningitis / High MIC Pseudomonas (2 g q 8h)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "usual": "1 g every 8 hr", "severe_meningitis": "2 g every 8 hr" },
+                    "50-59": { "usual": "1 g every 8 hr", "severe_meningitis": "2 g every 8 hr" },
+                    "30-49": { "usual": "1 g every 12 hr", "severe_meningitis": "2 g every 12 hr" },
+                    "10-29": { "usual": "500 mg every 12 hr", "severe_meningitis": "1 g every 12 hr" },
+                    "<10": { "usual": "500 mg every 24 hr", "severe_meningitis": "1 g every 24 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "usual": "500 mg every 24 hr (วัน HD ให้หลัง HD)", "severe_meningitis": "1 g every 24 hr (วัน HD ให้หลัง HD)" },
+                    "CAPD": { "usual": "500 mg every 24 hr", "severe_meningitis": "1 g every 24 hr" },
+                    "CVVH": { "usual": "1 g every 12 hr", "severe_meningitis": "1 g every 8 hr" },
+                    "CVVHD": { "usual": "1 g every 8 hr", "severe_meningitis": "1 g every 8 hr" },
+                    "CVVHDF": { "usual": "1 g every 8 hr", "severe_meningitis": "1 g every 8 hr" },
+                    "SLED": { "usual": "500 mg - 1 g every 12 hr", "severe_meningitis": "1 g every 12 hr" }
+                },
+                notes: ["แนะนำการบริหารแบบ Prolonged Infusion (หยดยานาน 3 ชั่วโมง)"]
+            },
+            metformin: {
+                name: "Metformin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (500-850 mg bid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "500-850 mg bid (100%)" },
+                    "50-59": { "std": "ปรับลดเหลือ 50%" },
+                    "30-49": { "std": "ปรับลดเหลือ 25%" },
+                    "10-29": { "std": "Avoid (หลีกเลี่ยง)" },
+                    "<10": { "std": "Avoid (หลีกเลี่ยง)" }
+                },
+                dosingRRT: { "IHD": { "std": "Avoid" }, "CAPD": { "std": "Avoid" }, "CVVH": { "std": "Avoid" }, "CVVHD": { "std": "Avoid" }, "CVVHDF": { "std": "Avoid" }, "SLED": { "std": "Avoid" } },
+                notes: ["หลีกเลี่ยงการใช้เมื่อ CrCl < 30 ml/min เพื่อป้องกันภาวะ Lactic acidosis"]
+            },
+            methyldopa: {
+                name: "Methyldopa",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (250-500 mg q 8h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "250-500 mg q 8h" },
+                    "50-59": { "std": "ปรับความถี่เป็น q 8-12h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 8-12h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 8-12h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 12-24h" }
+                },
+                dosingRRT: { "IHD": { "std": "q 12-24h after HD" }, "CAPD": { "std": "q 12-24h" }, "CVVH": { "std": "q 8-12h" }, "CVVHD": { "std": "q 8-12h" }, "CVVHDF": { "std": "q 8-12h" }, "SLED": { "std": "q 12-24h" } },
+                notes: ["ปรับความถี่การให้ยาห่างขึ้นในผู้ป่วยไตบกพร่องรุนแรง"]
+            },
+            metoclopramide: {
+                name: "Metoclopramide (Plasil)",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (10-15 mg qid)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "10-15 mg qid (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 75%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50% after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "50%" } },
+                notes: ["ปรับลดขนาดยาลงเพื่อป้องกันอาการทางระบบประสาท (Extrapyramidal symptoms)"]
+            },
+            morphine: {
+                name: "Morphine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (20-25 mg q 24h)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "20-25 mg q 24h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 75%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50% after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "50%" } },
+                notes: ["ระวังการคั่งของเมตาบอไลต์ที่ออกฤทธิ์ (Morphine-6-glucuronide) ในผู้ป่วยไตวาย"]
+            },
+            mtx: {
+                name: "Methotrexate (MTX)",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (5-10 mg/wk)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "5-10 mg/wk (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "Avoid (หลีกเลี่ยง)" }
+                },
+                dosingRRT: { "IHD": { "std": "Avoid" }, "CAPD": { "std": "Avoid" }, "CVVH": { "std": "50%" }, "CVVHD": { "std": "50%" }, "CVVHDF": { "std": "50%" }, "SLED": { "std": "Avoid" } },
+                notes: ["หลีกเลี่ยงการใช้ในผู้ป่วยที่มีภาวะไตวายรุนแรง (CrCl < 10 ml/min)"]
+            },
+            neostigmine: {
+                name: "Neostigmine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (15-375 mg q 24h)" }],
+                routes: "Oral / IV / IM",
+                dosingCrCl: {
+                    ">=60": { "std": "15-375 mg q 24h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "ปรับลดเหลือ 25%" }
+                },
+                dosingRRT: { "IHD": { "std": "25% after HD" }, "CAPD": { "std": "25%" }, "CVVH": { "std": "50%" }, "CVVHD": { "std": "50%" }, "CVVHDF": { "std": "50%" }, "SLED": { "std": "25%" } },
+                notes: ["ปรับลดขนาดยาตามระดับการทำงานของไต"]
+            },
+            nitrofurantoin: {
+                name: "Nitrofurantoin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (50-100 mg qid)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "Avoid (<60 avoid)" },
+                    "50-59": { "std": "Avoid" },
+                    "30-49": { "std": "Avoid" },
+                    "10-29": { "std": "Avoid" },
+                    "<10": { "std": "Avoid" }
+                },
+                dosingRRT: { "IHD": { "std": "Avoid" }, "CAPD": { "std": "Avoid" }, "CVVH": { "std": "Avoid" }, "CVVHD": { "std": "Avoid" }, "CVVHDF": { "std": "Avoid" }, "SLED": { "std": "Avoid" } },
+                notes: ["หลีกเลี่ยงการใช้เมื่อ CrCl < 60 ml/min เนื่องจากยาไม่มีประสิทธิภาพในปัสสาวะและเพิ่มพิษต่อระบบประสาท"]
+            },
+            norfloxacin: {
+                name: "Norfloxacin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (400 mg q 12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "400 mg q 12h" },
+                    "50-59": { "std": "q 12h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 12-24h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 12-24h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 24h" }
+                },
+                dosingRRT: { "IHD": { "std": "q 24h after HD" }, "CAPD": { "std": "q 24h" }, "CVVH": { "std": "q 12-24h" }, "CVVHD": { "std": "q 12-24h" }, "CVVHDF": { "std": "q 12-24h" }, "SLED": { "std": "q 24h" } },
+                notes: ["ปรับความถี่การให้ยาห่างขึ้นเมื่อ CrCl ลดลง"]
+            },
+            ofloxacin: {
+                name: "Ofloxacin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (200-400 mg q 12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "200-400 mg q 12h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "200-400 mg q 24h (ปรับความถี่)" },
+                    "10-29": { "std": "200-400 mg q 24h (ปรับความถี่)" },
+                    "<10": { "std": "200 mg q 24h (ปรับขนาดยา)" }
+                },
+                dosingRRT: { "IHD": { "std": "100-200 mg after HD" }, "CAPD": { "std": "200 mg q 24h" }, "CVVH": { "std": "200-400 mg q 24h" }, "CVVHD": { "std": "200-400 mg q 24h" }, "CVVHDF": { "std": "200-400 mg q 24h" }, "SLED": { "std": "100-200 mg after SLED" } },
+                notes: ["บริหารยาเสริมหลังการฟอกเลือดในผู้ป่วย IHD"]
+            },
+            paracetamol: {
+                name: "Paracetamol",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (650 mg q 4h)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "650 mg q 4h" },
+                    "50-59": { "std": "q 4h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 6h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 6h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 8h" }
+                },
+                dosingRRT: { "IHD": { "std": "q 8h after HD" }, "CAPD": { "std": "q 8h" }, "CVVH": { "std": "q 6h" }, "CVVHD": { "std": "q 6h" }, "CVVHDF": { "std": "q 6h" }, "SLED": { "std": "q 8h" } },
+                notes: ["ยืดระยะเวลาห่างระหว่างมื้อยาออกไปเมื่อ CrCl < 50 ml/min"]
+            },
+            penicillin_g: {
+                name: "Penicillin G",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (0.5-4 MU)" }],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std": "100% (q 4-6h)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 75%" },
+                    "10-29": { "std": "ปรับลดเหลือ 75%" },
+                    "<10": { "std": "ปรับลดเหลือ 20-50%" }
+                },
+                dosingRRT: { "IHD": { "std": "20-50% after HD" }, "CAPD": { "std": "20-50%" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "20-50%" } },
+                notes: ["ปรับลดขนาดยาลงตามระดับการทำงานของไต"]
+            },
+            phenobarb: {
+                name: "Phenobarbital",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (50-100 mg q 8-12h)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "50-100 mg q 8-12h" },
+                    "50-59": { "std": "q 8-12h" },
+                    "30-49": { "std": "q 8-12h" },
+                    "10-29": { "std": "q 8-12h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 12-16h" }
+                },
+                dosingRRT: { "IHD": { "std": "1/2 dose after HD" }, "CAPD": { "std": "q 12-16h" }, "CVVH": { "std": "q 8-12h" }, "CVVHD": { "std": "q 8-12h" }, "CVVHDF": { "std": "q 8-12h" }, "SLED": { "std": "1/2 dose after SLED" } },
+                notes: ["ปรับลดขนาดหรือความถี่เมื่อ CrCl < 10 ml/min"]
+            },
+            piptazo: {
+                name: "Piperacillin/tazobactam",
+                subOptionsLabel: "รูปแบบการให้ยา / ความรุนแรง",
+                subOptions: [
+                    { id: "ext_drip", name: "Extended Infusion (4.5 g q 8h)" },
+                    { id: "std_drip", name: "Standard Infusion (3.375-4.5 g q 6h)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "ext_drip": "4.5 g every 8 hr", "std_drip": "3.375-4.5 g every 6 hr" },
+                    "50-59": { "ext_drip": "4.5 g every 8 hr", "std_drip": "3.375 g every 6 hr" },
+                    "30-49": { "ext_drip": "3.375 g every 8 hr", "std_drip": "2.25-3.375 g every 6 hr" },
+                    "10-29": { "ext_drip": "2.25 g q 8h (if crcl<20: 1.125 g)", "std_drip": "2.25 g q 8h" },
+                    "<10": { "ext_drip": "2.25 g every 8 hr", "std_drip": "2.25 g every 8 hr" }
+                },
+                dosingRRT: {
+                    "IHD": { "ext_drip": "2.25 g q 8h after HD", "std_drip": "2.25 g q 8h after HD" },
+                    "CAPD": { "ext_drip": "2.25 g every 8 hr", "std_drip": "2.25 g every 8 hr" },
+                    "CVVH": { "ext_drip": "3.375 g every 6-8 hr", "std_drip": "3.375 g every 6 hr" },
+                    "CVVHD": { "ext_drip": "3.375 g every 6 hr", "std_drip": "3.375 g every 6 hr" },
+                    "CVVHDF": { "ext_drip": "4.5 g every 6-8 hr", "std_drip": "4.5 g every 6 hr" },
+                    "SLED": { "ext_drip": "3.375 g every 8 hr", "std_drip": "3.375 g every 8 hr" }
+                },
+                notes: ["แนะนำ Extended Infusion (หยดยานาน 3-4 ชั่วโมง) เพื่อเพิ่มประสิทธิภาพในผู้ป่วยวิกฤต"]
+            },
+            quinine: {
+                name: "Quinine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (650 mg q 8h)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "650 mg q 8h" },
+                    "50-59": { "std": "q 8h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 8-12h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 8-12h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 24h" }
+                },
+                dosingRRT: { "IHD": { "std": "q 24h after HD" }, "CAPD": { "std": "q 24h" }, "CVVH": { "std": "q 8-12h" }, "CVVHD": { "std": "q 8-12h" }, "CVVHDF": { "std": "q 8-12h" }, "SLED": { "std": "q 24h" } },
+                notes: ["ปรับความถี่การให้ยาห่างขึ้นเมื่อ CrCl ลดลง"]
+            },
+            ribavirin: {
+                name: "Ribavirin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (1-1.2 gm q 24h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "1-1.2 gm q 24h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "Avoid (หลีกเลี่ยง)" },
+                    "10-29": { "std": "Avoid (หลีกเลี่ยง)" },
+                    "<10": { "std": "Avoid (หลีกเลี่ยง)" }
+                },
+                dosingRRT: { "IHD": { "std": "Avoid" }, "CAPD": { "std": "Avoid" }, "CVVH": { "std": "Avoid" }, "CVVHD": { "std": "Avoid" }, "CVVHDF": { "std": "Avoid" }, "SLED": { "std": "Avoid" } },
+                notes: ["หลีกเลี่ยงการใช้ในผู้ป่วย CrCl < 50 ml/min"]
+            },
+            streptomycin: {
+                name: "Streptomycin",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (1-2 g q 6-12h / TB 1g OD)" }],
+                routes: "IM / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "q 24h" },
+                    "50-59": { "std": "q 24h" },
+                    "30-49": { "std": "ปรับความถี่เป็น q 24-72h" },
+                    "10-29": { "std": "ปรับความถี่เป็น q 24-72h" },
+                    "<10": { "std": "ปรับความถี่เป็น q 72-96h" }
+                },
+                dosingRRT: { "IHD": { "std": "q 72-96h after HD" }, "CAPD": { "std": "q 72-96h" }, "CVVH": { "std": "q 24-72h" }, "CVVHD": { "std": "q 24-72h" }, "CVVHDF": { "std": "q 24-72h" }, "SLED": { "std": "q 72-96h" } },
+                notes: ["ติดตามระดับยาและประเมินการได้ยิน (Ototoxicity) อย่างใกล้ชิด"]
+            },
+            sulbactam: {
+                name: "Sulbactam เดี่ยว (ขนาด 2 g / vial)",
+                subOptionsLabel: "ค่า MIC ของ Sulbactam ต่อเชื้อ CRAB (Nopparat Protocol)",
+                subOptions: [
+                    { id: "crab_lt16", name: "CRAB: MIC sulbactam < 16 mg/L (เป้าหมาย 6 g/day)" },
+                    { id: "crab_16_32", name: "CRAB: MIC sulbactam 16-32 mg/L (เป้าหมาย 8-9 g/day)" },
+                    { id: "crab_gt32", name: "CRAB: MIC sulbactam > 32 mg/L (เป้าหมาย 12 g/day)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": {
+                        "crab_lt16": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_16_32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr (หรือ 3 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr)\n[ผลรวม Sulbactam = 8-9 กรัม/วัน]",
+                        "crab_gt32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 4 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 12 กรัม/วัน]"
+                    },
+                    "50-59": {
+                        "crab_lt16": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_16_32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr (หรือ 3 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr)\n[ผลรวม Sulbactam = 8-9 กรัม/วัน]",
+                        "crab_gt32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 4 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 12 กรัม/วัน]"
+                    },
+                    "30-49": {
+                        "crab_lt16": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_16_32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr (หรือ 3 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr)\n[ผลรวม Sulbactam = 8-9 กรัม/วัน]",
+                        "crab_gt32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 4 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 12 กรัม/วัน]"
+                    },
+                    "10-29": {
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CrCl 15-29 ml/min]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CrCl 15-29 ml/min]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CrCl 15-29 ml/min]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "<10": {
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CrCl < 15 ml/min]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 3-4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CrCl < 15 ml/min]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CrCl < 15 ml/min]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]"
+                    }
+                },
+                dosingRRT: {
+                    "IHD": {
+                        "crab_lt16": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr (บริหารยาหลังเสร็จสิ้น HD)\n[ผลรวม Sulbactam = 3-4 กรัม/วัน]",
+                        "crab_16_32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr (บริหารยาหลังเสร็จสิ้น HD)\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_gt32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr (บริหารยาหลังเสร็จสิ้น HD)\n[ผลรวม Sulbactam = 6 กรัม/วัน]"
+                    },
+                    "CAPD": {
+                        "crab_lt16": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 3-4 กรัม/วัน]",
+                        "crab_16_32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_gt32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]"
+                    },
+                    "CVVH": {
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "CVVHD": {
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "CVVHDF": {
+                        "crab_lt16": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr\n[ผลรวม Sulbactam = 4 กรัม/วัน]",
+                        "crab_16_32": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8 hr\n[ผลรวม Sulbactam = 6 กรัม/วัน]",
+                        "crab_gt32": "[เกณฑ์โปรโตคอล CRRT]:\n• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 6 hr\n[ผลรวม Sulbactam = 7.5-8 กรัม/วัน]"
+                    },
+                    "SLED": {
+                        "crab_lt16": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 12 hr",
+                        "crab_16_32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 8-12 hr",
+                        "crab_gt32": "• Loading: 4 g ของ sul + NSS/D5W 100 mL IV drip in 30 min\n• Maintenance: 2 g ของ sul + NSS/D5W 100 mL IV drip in 4 hr q 6-8 hr"
+                    }
+                },
+                notes: [
+                    "รูปแบบยา Sulbactam เดี่ยว ขนาด 2 g/vial (ตัวทำละลายเจือจาง: NSS หรือ D5W 100 mL)",
+                    "สำหรับผู้ป่วยภาวะวิกฤต Sepsis หรือ Septic shock ที่มีการทำงานของไตผิดปกติ แนะนำให้ขนาดยาสำหรับการทำงานของไตปกติ (Full dose) เป็นระยะเวลา 24 ชั่วโมงแรก หลังจากนั้นจึงปรับขนาดยาตามค่า CrCl (เป้าหมาย PK/PD: fT > MIC ร้อยละ 75-100)",
+                    "อ้างอิงแนวทางงานบริบาลเภสัชกรรมผู้ป่วยใน กลุ่มงานเภสัชกรรม โรงพยาบาลนพรัตนราชธานี (22-01-2026 | Verify Data: 05-02-2026)"
+                ]
+            },
+            tigecycline: {
+                name: "Tigecycline",
+                subOptionsLabel: "ข้อบ่งชี้ / ขนาดปกติ",
+                subOptions: [
+                    { id: "std", name: "Standard Regimen (Loading 100 mg, Maint 50 mg q 12h)" },
+                    { id: "high", name: "High Dose / Severe MDR Infection (Loading 200 mg, Maint 100 mg q 12h)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" },
+                    "50-59": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" },
+                    "30-49": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" },
+                    "10-29": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" },
+                    "<10": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" }
+                },
+                dosingRRT: {
+                    "IHD": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" },
+                    "CAPD": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" },
+                    "CVVH": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" },
+                    "CVVHD": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" },
+                    "CVVHDF": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" },
+                    "SLED": { "std": "Loading 100 mg, then 50 mg q 12h", "high": "Loading 200 mg, then 100 mg q 12h" }
+                },
+                notes: ["ไม่จำเป็นต้องปรับขนาดยาตามการทำงานของไตหรือการทำ RRT/HD"]
+            },
+            topiramate: {
+                name: "Topiramate",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (200 mg q 12h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "200 mg q 12h (100%)" },
+                    "50-59": { "std": "100%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "ปรับลดเหลือ 25%" }
+                },
+                dosingRRT: { "IHD": { "std": "25% after HD" }, "CAPD": { "std": "25%" }, "CVVH": { "std": "50%" }, "CVVHD": { "std": "50%" }, "CVVHDF": { "std": "50%" }, "SLED": { "std": "25%" } },
+                notes: ["ปรับลดขนาดยาลงในผู้ป่วยไตบกพร่อง"]
+            },
+            tranexamic_acid: {
+                name: "Tranexamic acid",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (25 mg/kg tid-qid)" }],
+                routes: "Oral / IV",
+                dosingCrCl: {
+                    ">=60": { "std": "25 mg/kg tid-qid (50%)" },
+                    "50-59": { "std": "ปรับลดเหลือ 50%" },
+                    "30-49": { "std": "ปรับลดเหลือ 25%" },
+                    "10-29": { "std": "ปรับลดเหลือ 25%" },
+                    "<10": { "std": "ปรับลดเหลือ 10%" }
+                },
+                dosingRRT: { "IHD": { "std": "Avoid (หลีกเลี่ยง)" }, "CAPD": { "std": "10%" }, "CVVH": { "std": "25%" }, "CVVHD": { "std": "25%" }, "CVVHDF": { "std": "25%" }, "SLED": { "std": "Avoid" } },
+                notes: ["หลีกเลี่ยงการใช้ในผู้ป่วย IHD และปรับลดขนาดยาอย่างมากในโรคไตเรื้อรัง"]
+            },
+            vancomycin: {
+                name: "Vancomycin",
+                subOptionsLabel: "เป้าหมาย TDM / ข้อบ่งชี้",
+                subOptions: [
+                    { id: "std_trough", name: "Target AUC/MIC 400-600 (หรือ Trough 15-20 mg/L)" },
+                    { id: "mild_trough", name: "Target Trough 10-15 mg/L (Non-severe)" }
+                ],
+                routes: "IV Infusion",
+                dosingCrCl: {
+                    ">=60": { "std_trough": "Loading 25-35 mg/kg, Maint 15-20 mg/kg q 8-12h", "mild_trough": "Loading 20-25 mg/kg, Maint 15 mg/kg q 12h" },
+                    "50-59": { "std_trough": "Loading 25-30 mg/kg, Maint 15 mg/kg q 12h", "mild_trough": "Loading 20 mg/kg, Maint 15 mg/kg q 12h" },
+                    "30-49": { "std_trough": "Loading 25-30 mg/kg, Maint 15 mg/kg q 24h", "mild_trough": "Loading 20 mg/kg, Maint 10-15 mg/kg q 24h" },
+                    "10-29": { "std_trough": "1 g q 24-96h", "mild_trough": "1 g q 24-96h" },
+                    "<10": { "std_trough": "1 g q 4-7 day", "mild_trough": "1 g q 4-7 day" }
+                },
+                dosingRRT: {
+                    "IHD": { "std_trough": "Dose for GFR<10 after HD", "mild_trough": "Dose for GFR<10 after HD" },
+                    "CAPD": { "std_trough": "10-15 mg/kg every 48 hr", "mild_trough": "10-15 mg/kg every 48 hr" },
+                    "CVVH": { "std_trough": "15-20 mg/kg every 24 hr", "mild_trough": "15 mg/kg every 24 hr" },
+                    "CVVHD": { "std_trough": "15-20 mg/kg every 12-24 hr", "mild_trough": "15 mg/kg every 24 hr" },
+                    "CVVHDF": { "std_trough": "15-20 mg/kg every 12-24 hr", "mild_trough": "15 mg/kg every 24 hr" },
+                    "SLED": { "std_trough": "Loading 20-25 mg/kg, Maint 10-15 mg/kg หลังทำ SLED", "mild_trough": "10 mg/kg หลัง SLED" }
+                },
+                notes: ["🎯 ติดตาม AUC/MIC 400-600 หรือ Trough level ตามแนวทางปฏิบัติ", "เจาะระดับ Trough level ก่อนบริหารยาเข็มที่ 4"]
+            },
+            venlafaxine: {
+                name: "Venlafaxine",
+                subOptionsLabel: "ขนาดมาตรฐาน",
+                subOptions: [{ id: "std", name: "Standard Regimen (75-375 mg q 24h)" }],
+                routes: "Oral",
+                dosingCrCl: {
+                    ">=60": { "std": "75-375 mg q 24h (75%)" },
+                    "50-59": { "std": "75%" },
+                    "30-49": { "std": "ปรับลดเหลือ 50%" },
+                    "10-29": { "std": "ปรับลดเหลือ 50%" },
+                    "<10": { "std": "ปรับลดเหลือ 50%" }
+                },
+                dosingRRT: { "IHD": { "std": "50% after HD" }, "CAPD": { "std": "50%" }, "CVVH": { "std": "75%" }, "CVVHD": { "std": "75%" }, "CVVHDF": { "std": "75%" }, "SLED": { "std": "50%" } },
+                notes: ["ปรับลดขนาดยาลง 25-50% ในผู้ป่วยไตบกพร่อง"]
+            }
+        };
+
+        // App Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            initLucide();
+            populateDrugSelect();
+            calculateCrCl();
+            renderDoseResult();
+        });
+
+        function initLucide() {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        // Gender Selector
+        function setGender(gender) {
+            currentGender = gender;
+            const btnMale = document.getElementById('gender-male');
+            const btnFemale = document.getElementById('gender-female');
+
+            if (gender === 'male') {
+                btnMale.className = 'py-2 text-xs font-medium rounded-lg border flex items-center justify-center gap-1.5 transition-all bg-teal-600 text-white border-teal-600 shadow-sm';
+                btnFemale.className = 'py-2 text-xs font-medium rounded-lg border flex items-center justify-center gap-1.5 transition-all bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+            } else {
+                btnFemale.className = 'py-2 text-xs font-medium rounded-lg border flex items-center justify-center gap-1.5 transition-all bg-teal-600 text-white border-teal-600 shadow-sm';
+                btnMale.className = 'py-2 text-xs font-medium rounded-lg border flex items-center justify-center gap-1.5 transition-all bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+            }
+            calculateCrCl();
+        }
+
+        // CrCl Cockcroft-Gault Calculator
+        function calculateCrCl() {
+            const age = parseFloat(document.getElementById('age').value) || 0;
+            const weight = parseFloat(document.getElementById('weight').value) || 0;
+            const scr = parseFloat(document.getElementById('scr').value) || 0;
+
+            if (age <= 0 || weight <= 0 || scr <= 0) {
+                document.getElementById('crcl-value').innerHTML = `- <span class="text-xs font-normal text-slate-500">ml/min</span>`;
+                return 0;
+            }
+
+            let crcl = ((140 - age) * weight) / (72 * scr);
+            if (currentGender === 'female') {
+                crcl *= 0.85;
+            }
+
+            const crclFormatted = crcl.toFixed(1);
+            document.getElementById('crcl-value').innerHTML = `${crclFormatted} <span class="text-xs font-normal text-slate-500">ml/min</span>`;
+            return crcl;
+        }
+
+        // Apply calculated CrCl to Step 2
+        function applyCalculatedCrCl() {
+            const crcl = calculateCrCl();
+            if (crcl <= 0) return;
+
+            switchRenalTab('crcl');
+
+            let targetRange = '>=60';
+            if (crcl < 10) {
+                targetRange = '<10';
+            } else if (crcl < 30) {
+                targetRange = '10-29';
+            } else if (crcl < 50) {
+                targetRange = '30-49';
+            } else if (crcl < 60) {
+                targetRange = '50-59';
+            } else {
+                targetRange = '>=60';
+            }
+
+            const radio = document.querySelector(`input[name="crcl-range"][value="${targetRange}"]`);
+            if (radio) {
+                radio.checked = true;
+                onRenalSelectionChange();
+            }
+        }
+
+        // Switch Tabs: CrCl vs RRT
+        function switchRenalTab(mode) {
+            currentRenalMode = mode;
+            const tabCrCl = document.getElementById('tab-crcl');
+            const tabRRT = document.getElementById('tab-rrt');
+            const panelCrCl = document.getElementById('panel-crcl');
+            const panelRRT = document.getElementById('panel-rrt');
+
+            if (mode === 'crcl') {
+                tabCrCl.className = 'flex-1 py-1.5 text-xs font-bold rounded-md transition-all text-teal-800 bg-white shadow-xs flex items-center justify-center gap-1';
+                tabRRT.className = 'flex-1 py-1.5 text-xs font-bold rounded-md transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1';
+                panelCrCl.classList.remove('hidden');
+                panelRRT.classList.add('hidden');
+            } else {
+                tabRRT.className = 'flex-1 py-1.5 text-xs font-bold rounded-md transition-all text-teal-800 bg-white shadow-xs flex items-center justify-center gap-1';
+                tabCrCl.className = 'flex-1 py-1.5 text-xs font-bold rounded-md transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1';
+                panelRRT.classList.remove('hidden');
+                panelCrCl.classList.add('hidden');
+            }
+            onRenalSelectionChange();
+        }
+
+        function onRenalSelectionChange() {
+            if (currentRenalMode === 'crcl') {
+                const checkedRadio = document.querySelector('input[name="crcl-range"]:checked');
+                if (checkedRadio) {
+                    selectedCrClRange = checkedRadio.value;
+                }
+            } else {
+                selectedRRTType = document.getElementById('rrt-type').value;
+            }
+            renderDoseResult();
+        }
+
+        // Populate Drug Select Dropdown
+        function populateDrugSelect() {
+            const select = document.getElementById('drug-select');
+            select.innerHTML = '';
+
+            const sortedKeys = Object.keys(DRUG_DATABASE).sort((a, b) => 
+                DRUG_DATABASE[a].name.localeCompare(DRUG_DATABASE[b].name)
+            );
+
+            sortedKeys.forEach(key => {
+                const drug = DRUG_DATABASE[key];
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = drug.name;
+                select.appendChild(option);
+            });
+
+            selectedDrugKey = select.value;
+            populateSubOptions();
+        }
+
+        // Dynamic Sub-options
+        function populateSubOptions() {
+            const drug = DRUG_DATABASE[selectedDrugKey];
+            const subLabel = document.getElementById('sub-option-label');
+            const subSelect = document.getElementById('sub-option');
+
+            subLabel.textContent = drug.subOptionsLabel || 'ข้อบ่งชี้ / ความรุนแรง / ค่า MIC:';
+            subSelect.innerHTML = '';
+
+            drug.subOptions.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub.id;
+                opt.textContent = sub.name;
+                subSelect.appendChild(opt);
+            });
+
+            renderDoseResult();
+        }
+
+        function onDrugChange() {
+            selectedDrugKey = document.getElementById('drug-select').value;
+            populateSubOptions();
+        }
+
+        // Main Result Renderer
+        function renderDoseResult() {
+            const drug = DRUG_DATABASE[selectedDrugKey];
+            if (!drug) return;
+
+            const selectedSubId = document.getElementById('sub-option').value;
+            const selectedSubObj = drug.subOptions.find(s => s.id === selectedSubId) || drug.subOptions[0];
+
+            document.getElementById('res-drug-name').textContent = drug.name;
+            document.getElementById('res-drug-detail').textContent = `ข้อบ่งชี้ / ความรุนแรง / MIC: ${selectedSubObj ? selectedSubObj.name : '-'}`;
+            document.getElementById('res-route-tag').textContent = drug.routes;
+
+            let recommendedDose = '-';
+            let badgeText = '';
+
+            if (currentRenalMode === 'crcl') {
+                badgeText = `CrCl ${selectedCrClRange} ml/min`;
+                if (drug.dosingCrCl[selectedCrClRange]) {
+                    recommendedDose = drug.dosingCrCl[selectedCrClRange][selectedSubId] || '-';
+                }
+            } else {
+                badgeText = `RRT Mode: ${selectedRRTType}`;
+                if (drug.dosingRRT[selectedRRTType]) {
+                    recommendedDose = drug.dosingRRT[selectedRRTType][selectedSubId] || '-';
+                }
+            }
+
+            document.getElementById('selected-regimen-badge').textContent = badgeText;
+            document.getElementById('res-recommended-dose').textContent = recommendedDose;
+
+            const hdTimingEl = document.getElementById('res-hd-timing');
+            if (currentRenalMode === 'rrt' && selectedRRTType === 'IHD') {
+                hdTimingEl.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 inline text-emerald-800"></i> ข้อแนะนำสำหรับ IHD: ควรบริหารยาหลังเสร็จสิ้นการฟอกเลือด (Post-HD Dose) หรือให้ยาส่วนเสริมตามระบุ`;
+            } else {
+                hdTimingEl.innerHTML = '';
+            }
+
+            const notesContainer = document.getElementById('res-notes-list');
+            notesContainer.innerHTML = '';
+
+            if (drug.notes && drug.notes.length > 0) {
+                drug.notes.forEach(note => {
+                    const item = document.createElement('div');
+                    item.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2.5';
+                    item.innerHTML = `<i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i> <span>${note}</span>`;
+                    notesContainer.appendChild(item);
+                });
+            } else {
+                const item = document.createElement('div');
+                item.className = 'p-3 rounded-xl bg-slate-100 text-xs text-slate-500 italic';
+                item.textContent = 'ไม่มีข้อควรระวังเพิ่มเติมพิเศษสำหรับยานี้';
+                notesContainer.appendChild(item);
+            }
+
+            buildDrugTableSummary(drug, selectedSubId);
+            initLucide();
+        }
+
+        // Build Summary Comparison Table
+        function buildDrugTableSummary(drug, subId) {
+            const tbody = document.getElementById('drug-table-body');
+            tbody.innerHTML = '';
+
+            const crclKeys = [
+                { key: ">=60", label: "CrCl ≥ 60 ml/min" },
+                { key: "50-59", label: "CrCl 50 - 59 ml/min" },
+                { key: "30-49", label: "CrCl 30 - 49 ml/min" },
+                { key: "10-29", label: "CrCl 10 - 29 ml/min" },
+                { key: "<10", label: "CrCl < 10 ml/min" }
+            ];
+
+            crclKeys.forEach(item => {
+                const dose = (drug.dosingCrCl[item.key] && drug.dosingCrCl[item.key][subId]) ? drug.dosingCrCl[item.key][subId] : '-';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2.5 border-r border-slate-200 font-medium text-slate-700 bg-slate-50/50 align-top">${item.label}</td>
+                    <td class="p-2.5 font-bold text-teal-800 leading-relaxed whitespace-pre-line">${dose}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const rrtKeys = ["IHD", "CAPD", "CVVH", "CVVHD", "CVVHDF", "SLED"];
+            rrtKeys.forEach(key => {
+                const dose = (drug.dosingRRT[key] && drug.dosingRRT[key][subId]) ? drug.dosingRRT[key][subId] : '-';
+                const tr = document.createElement('tr');
+                tr.className = "bg-teal-50/20";
+                tr.innerHTML = `
+                    <td class="p-2.5 border-r border-slate-200 font-semibold text-slate-700 align-top">${key}</td>
+                    <td class="p-2.5 font-bold text-teal-900 leading-relaxed whitespace-pre-line">${dose}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleTableSummary() {
+            const container = document.getElementById('drug-table-summary');
+            const text = document.getElementById('table-toggle-text');
+            const icon = document.getElementById('table-toggle-icon');
+
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                text.textContent = 'ซ่อนตารางเปรียบเทียบขนาดยาทุกสภาวะไตของยานี้';
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                container.classList.add('hidden');
+                text.textContent = 'แสดงตารางเปรียบเทียบขนาดยาทุกสภาวะไตของยานี้';
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+    </script>
+</body>
+</html>
